@@ -1,29 +1,22 @@
-﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
+﻿using VkRadio.Patterns.Guards;
+
+namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 
 public abstract class Table : ITextDefinition
 {
-    protected string _name;
-    protected SchemaDeploymentScript _schemaDeploymentScript;
-    //protected List<DynamicTypeForeignKey> _dynamicTypeForeignKeys = new List<DynamicTypeForeignKey>();
-    protected List<ForeignKeyField> _foreignKeyFields = [];
-    protected List<ValueField> _valueFields = [];
-    protected PrimaryKey _primaryKey;
-    protected string _quoteSymbol;
-
-    /// <summary>
-    /// Private constructor, to prevent creation of a table without parameters
-    /// </summary>
-    private Table() { }
+    protected readonly List<ForeignKeyField> _foreignKeyFields = [];
+    protected readonly List<ValueField> _valueFields = [];
 
     /// <summary>
     /// Public constructor to set a table name
     /// </summary>
     /// <param name="name">Table name</param>
     /// <param name="schemaDeploymentScript">Logical representation of an SQL database deployment script</param>
-    public Table(string name, SchemaDeploymentScript schemaDeploymentScript)
+    protected Table(string name, SchemaDeploymentScript schemaDeploymentScript)
     {
-        _name = name;
-        _schemaDeploymentScript = schemaDeploymentScript;
+        Name = GuardRule.Forbid.NullOrEmpty(name, nameof(name));
+        SchemaDeploymentScript = GuardRule.Forbid.Null(schemaDeploymentScript, nameof(schemaDeploymentScript));
+        PrimaryKey = default!;
     }
 
     /// <summary>
@@ -32,47 +25,38 @@ public abstract class Table : ITextDefinition
     /// <returns></returns>
     protected virtual string GenerateTableDefTail() => string.Empty;
 
-    public string Name => _name;
+    public string Name { get; protected set; }
 
-    public SchemaDeploymentScript SchemaDeploymentScript => _schemaDeploymentScript;
+    public SchemaDeploymentScript SchemaDeploymentScript { get; protected set; }
 
-    //public IList<DynamicTypeForeignKey> DynamicTypeForeignKeys => _dynamicTypeForeignKeys;
+    public IReadOnlyList<ForeignKeyField> ForeignKeyFields => _foreignKeyFields.AsReadOnly();
 
-    public IList<ForeignKeyField> ForeignKeyFields => _foreignKeyFields;
-
-    public IList<ITableField> AllFields
+    public IReadOnlyList<ITableField> AllFields
     {
         get
         {
             var fields = new List<ITableField>();
 
             // Add a Primary Key
-            if (_primaryKey is PKSingle)
+            if (PrimaryKey is PKSingle pkSingle)
             {
-                fields.Add((PKSingle)_primaryKey);
+                fields.Add(pkSingle);
             }
-            //else if (_primaryKey is PKCompound)
+            //else if (_primaryKey is PKCompound pkCompound)
             //{
-            //    PKCompound pkCompound = (PKCompound)_primaryKey;
             //    foreach (PKCompoundPart keyPart in pkCompound.Parts)
             //        fields.Add(keyPart);
             //}
             else
             {
-                throw new ApplicationException(string.Format("Unsupported PrimaryKey type: {0}.", _primaryKey.GetType().Name));
+                throw new ApplicationException(string.Format("Unsupported PrimaryKey type: {0}.", PrimaryKey.GetType().Name));
             }
 
             // Add fields for explicit (non-reference) values
-            foreach (var field in _valueFields)
-            {
-                fields.Add(field);
-            }
+            fields.AddRange(_valueFields);
 
             // Add fields for ordinary FKs
-            foreach (var fk in _foreignKeyFields)
-            {
-                fields.Add(fk);
-            }
+            fields.AddRange(_foreignKeyFields);
 
             //// Add fields for dynamically typed compound FKs
             //foreach (DynamicTypeForeignKey dynFK in _dynamicTypeForeignKeys)
@@ -81,21 +65,39 @@ public abstract class Table : ITextDefinition
             //    fields.Add(dynFK.TypeField);
             //}
 
-            return fields;
+            return fields.AsReadOnly();
         }
     }
 
-    public IList<ValueField> ValueFields => _valueFields;
+    public IReadOnlyList<ValueField> ValueFields => _valueFields.AsReadOnly();
 
-    public PrimaryKey PrimaryKey { get => _primaryKey; set => _primaryKey = value; }
+    public PrimaryKey PrimaryKey { get; protected set; }
 
-    public string QuoteSymbol => _quoteSymbol;
+    public abstract string ObjectNameOpeningQuoteSymbol { get; }
+
+    public abstract string ObjectNameClosingQuoteSymbol { get; }
+
+    public void AddValueField(ValueField valueField)
+    {
+        GuardRule.Forbid.Null(valueField, nameof(valueField));
+        GuardRule.Forbid.Expression((ValueField vf) => _valueFields.Any(x => x.Name.Equals(vf.Name, StringComparison.InvariantCultureIgnoreCase)), valueField, $"{nameof(valueField)} has not unique name: {valueField.Name}", nameof(valueField));
+
+        _valueFields.Add(valueField);
+    }
+
+    public void AddForeignKeyField(ForeignKeyField fkField)
+    {
+        GuardRule.Forbid.Null(fkField, nameof(fkField));
+        GuardRule.Forbid.Expression((ForeignKeyField fk) => _foreignKeyFields.Any(x => x.Name.Equals(fk.Name, StringComparison.InvariantCultureIgnoreCase)), fkField, $"{nameof(fkField)} has not unique name: {fkField.Name}", nameof(fkField));
+
+        _foreignKeyFields.Add(fkField);
+    }
 
     public string[] GenerateText()
     {
         var result = new List<string>
         {
-            string.Format("create table {0}{1}{2}", _quoteSymbol, _name, _quoteSymbol),
+            string.Format("create table {0}{1}{2}", ObjectNameOpeningQuoteSymbol, Name, ObjectNameClosingQuoteSymbol),
             "("
         };
 

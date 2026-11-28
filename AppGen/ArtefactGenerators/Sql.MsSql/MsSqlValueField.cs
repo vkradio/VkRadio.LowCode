@@ -6,13 +6,15 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.MsSql;
 
 public class MsSqlValueField : ValueField, IMsSqlConstraint
 {
+    public override string BoolSqlType => "bit";
+
+    public override string ObjectNameOpeningQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public override string ObjectNameClosingQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
     public MsSqlValueField(TableAndEntityCorrespondence tableAndEntityCorrespondence, PropertyDefinition propertyDefinition)
-        : base(tableAndEntityCorrespondence, propertyDefinition)
+        : base(tableAndEntityCorrespondence, propertyDefinition, false)
     {
-        _sqlTypesWDeniedDefaults = [];
-        _boolSqlType = "bit";
-        _quoteSymbol = "\"";
-        _generateConstraintsInline = false;
     }
 
     protected override void SetupStringField(PropertyDefinition propertyDefinition)
@@ -22,26 +24,16 @@ public class MsSqlValueField : ValueField, IMsSqlConstraint
         // TODO: Need to clarify whether it should be 4000 or 8000, because here
         // http://stackoverflow.com/questions/564755/sql-server-text-type-vs-varchar-data-type
         // is stated 8000, but it was used in text, and ntext probably will be twice less
-        _sqlType = string.Format("nvarchar({0})", len <= 4000 ? len.ToString() : "MAX");
+        SqlType = string.Format("nvarchar({0})", len <= 4000 ? len.ToString() : "MAX");
 
-        var defaultDeniedBySql = false;
-
-        foreach (string sqlType in _sqlTypesWDeniedDefaults)
-        {
-            if (sqlType == _sqlType)
-            {
-                defaultDeniedBySql = true;
-                break;
-            }
-        }
+        var defaultDeniedBySql = _sqlTypesWDeniedDefaults.Any(x => x == SqlType);
 
         SetupStringFieldDefault(defaultDeniedBySql, propertyDefinition);
     }
 
     protected override void SetupUniqueCodeField(PropertyDefinition propertyDefinition)
     {
-        PFTUniqueCode pft = (PFTUniqueCode)propertyDefinition.FunctionalType;
-        _sqlType = MsSqlForeignKeyField.C_SQL_TYPE;
+        SqlType = MsSqlForeignKeyField.C_SQL_TYPE;
         // TODO: No default here, like it is not required
     }
 
@@ -49,14 +41,14 @@ public class MsSqlValueField : ValueField, IMsSqlConstraint
     {
         var result = new List<string>();
 
-        if (_unique)
+        if (Unique)
         {
-            result.Add(string.Format("alter table {0}{1}{0} add constraint {0}ux_{1}_{2}{0} unique nonclustered ({0}{2}{0});", _quoteSymbol, _table.Name, _name));
+            result.Add(string.Format("alter table {0}{1}{3} add constraint {0}ux_{1}_{2}{3} unique nonclustered ({0}{2}{0});", ObjectNameOpeningQuoteSymbol, Table.Name, Name, ObjectNameClosingQuoteSymbol));
         }
 
-        if (_defaultValue is not null)
+        if (DefaultValue is not null)
         {
-            result.Add(string.Format("alter table {0}{1}{0} add constraint {0}df_{1}_{2}{0} default {3} for {0}{2}{0};", _quoteSymbol, _table.Name, _name, _defaultValue));
+            result.Add(string.Format("alter table {0}{1}{4} add constraint {0}df_{1}_{2}{4} default {3} for {0}{2}{0};", ObjectNameOpeningQuoteSymbol, Table.Name, Name, DefaultValue, ObjectNameClosingQuoteSymbol));
         }
 
         return result;

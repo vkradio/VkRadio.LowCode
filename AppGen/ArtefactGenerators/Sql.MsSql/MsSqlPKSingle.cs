@@ -4,11 +4,16 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.MsSql;
 
 public class MsSqlPKSingle : PKSingle, IMsSqlConstraint
 {
-    public MsSqlPKSingle()
+    public MsSqlPKSingle(MsSqlTable table)
+        : base(table)
     {
-        _sqlType = "uniqueidentifier";
-        _quoteSymbol = "\"";
     }
+
+    public override string SqlType => "uniqueidentifier";
+
+    public override string ObjectNameOpeningQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public override string ObjectNameClosingQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
 
     public override string[] GenerateText()
     {
@@ -21,7 +26,7 @@ public class MsSqlPKSingle : PKSingle, IMsSqlConstraint
     {
         var result = new List<string>
         {
-            string.Format("alter table {0}{1}{0} add constraint {0}pk_{1}{0} primary key clustered ({0}{2}{0});", _quoteSymbol, _table.Name, _name)
+            string.Format("alter table {0}{1}{3} add constraint {0}pk_{1}{3} primary key clustered ({0}{2}{3});", ObjectNameOpeningQuoteSymbol, Table.Name, Name, ObjectNameClosingQuoteSymbol)
         };
 
         return result;

@@ -11,38 +11,32 @@ public abstract class ForeignKeyField : ITableField
 {
     protected abstract string CreateDefaultValue(SRefObject srefObject);
 
-    public string QuoteSymbol { get; protected set; }
-    
+    public abstract string ObjectNameOpeningQuoteSymbol { get; }
+
+    public abstract string ObjectNameClosingQuoteSymbol { get; }
+
     public string Name { get; protected set; }
     
     public bool Nullable { get; protected set; }
     
-    public string SqlType { get; protected set; }
+    public abstract string SqlType { get; }
     
     public Table Table { get; protected set; }
     
     public PropertyCorrespondence EntityPropertyCorrespondence { get; protected set; }
     
-    public string DefaultValue { get; protected set; }
+    public string? DefaultValue { get; protected set; }
     
     public bool Unique { get; protected set; }
 
-    public ForeignKeyField(TableAndEntityCorrespondence tableAndEntityCorrespondence, PropertyDefinition propertyDefinition)
+    protected ForeignKeyField(TableAndEntityCorrespondence tableAndEntityCorrespondence, PropertyDefinition propertyDefinition)
     {
         Table = tableAndEntityCorrespondence.Table;
         Name = NameHelper.NameToUnderscoreSeparatedName(propertyDefinition.Names[NaturalLanguageEnum.En]) + "_id";
         Nullable = propertyDefinition.FunctionalType.Nullable;
         Unique = propertyDefinition.FunctionalType.Unique;
-        EntityPropertyCorrespondence = new PropertyCorrespondence
-        {
-            PropertyDefinition = propertyDefinition,
-            TableAndEntityCorrespondence = tableAndEntityCorrespondence,
-            TableField = this
-        };
-    }
+        EntityPropertyCorrespondence = new PropertyCorrespondence(this, tableAndEntityCorrespondence, propertyDefinition);
 
-    public void Init()
-    {
         if (EntityPropertyCorrespondence.PropertyDefinition.DefaultValue is not null)
         {
             var value = (SRefObject)EntityPropertyCorrespondence.PropertyDefinition.DefaultValue;
@@ -52,9 +46,9 @@ public abstract class ForeignKeyField : ITableField
 
     public virtual string[] GenerateText()
     {
-        var result = $"{QuoteSymbol}{Name}{QuoteSymbol} {SqlType} {(Nullable ? "null" : "not null")}";
+        var result = $"{ObjectNameOpeningQuoteSymbol}{Name}{ObjectNameClosingQuoteSymbol} {SqlType} {(Nullable ? "null" : "not null")}";
 
-        if (Table.SchemaDeploymentScript.DBSchemaDomainModel.GenerateConstraintsInline)
+        if (Table.SchemaDeploymentScript.DbSchemaDomainModel.GenerateConstraintsInline)
         {
             if (Unique)
             {

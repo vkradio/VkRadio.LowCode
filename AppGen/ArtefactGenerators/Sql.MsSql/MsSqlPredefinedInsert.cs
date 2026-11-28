@@ -4,8 +4,12 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.MsSql;
 
 public class MsSqlPredefinedInsert : PredefinedInsert
 {
-    public MsSqlPredefinedInsert()
+    public override string ObjectNameOpeningQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public override string ObjectNameClosingQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public MsSqlPredefinedInsert(Table table, SchemaDeploymentScript schemaDeploymentScript)
+        : base(table, schemaDeploymentScript)
     {
-        _quoteSymbol = "\"";
     }
 }

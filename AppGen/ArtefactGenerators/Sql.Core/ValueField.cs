@@ -2,6 +2,7 @@
 using VkRadio.LowCode.AppGen.Domain.Names;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition.ConcreteFunctionalTypes;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 
@@ -10,19 +11,9 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 /// </summary>
 public abstract class ValueField : ITableField
 {
-    protected string _name;
-    protected bool _nullable;
-    protected string _sqlType;
-    protected Table _table;
-    protected PropertyCorrespondence _entityPropertyCorrespondence;
-    protected string _defaultValue;
-    protected bool _unique;
-    protected string[] _sqlTypesWDeniedDefaults;
-    protected string _boolSqlType;
-    protected string _quoteSymbol;
-    protected bool _generateConstraintsInline = true;
-
-    ValueField() => throw new NotImplementedException();
+    protected readonly List<string> _sqlTypesWDeniedDefaults = [];
+    
+    protected readonly bool _generateConstraintsInline = true;
 
     protected abstract void SetupStringField(PropertyDefinition propertyDefinition);
 
@@ -31,105 +22,108 @@ public abstract class ValueField : ITableField
         if (!defaultDeniedBySql && propertyDefinition.DefaultValue is not null)
         {
             // TODO: Use the simplest SQL Escape. Indeally we need to implement a fully secure escape mechanism according to all rules
-            _defaultValue = EntityPropertyCorrespondence!.TableAndEntityCorrespondence.DBSchemaDomainModel.GetValueStringForString((string)propertyDefinition.DefaultValue);
-            //_defaultValue = "N'" + ((string)in_propertyDefinition.DefaultValue).Replace("'", "''") + "'";
+            DefaultValue = EntityPropertyCorrespondence!.TableAndEntityCorrespondence.DBSchemaDomainModel.GetValueStringForString((string)propertyDefinition.DefaultValue);
+            //DefaultValue = "N'" + ((string)in_propertyDefinition.DefaultValue).Replace("'", "''") + "'";
         }
     }
     protected abstract void SetupUniqueCodeField(PropertyDefinition propertyDefinition);
 
-    protected virtual void SetupDateTimeField(PropertyDefinition propertyDefinition) { _sqlType = "datetime"; }
-
     /// <summary>
     /// Field name (without qout symbols)
     /// </summary>
-    public string Name => _name;
+    public string Name { get; protected set; }
 
     /// <summary>
     /// Are NULL values allowed
     /// </summary>
-    public bool Nullable => _nullable;
+    public bool Nullable { get; protected set; }
 
     /// <summary>
     /// SQL type (string literal)
     /// </summary>
-    public string SqlType => _sqlType;
+    public string SqlType { get; protected set; } = default!;
+
+    public abstract string BoolSqlType { get; }
+
+    public virtual string DateTimeSqlType { get; } = "datetime";
+
+    public abstract string ObjectNameOpeningQuoteSymbol { get; }
+
+    public abstract string ObjectNameClosingQuoteSymbol { get; }
 
     /// <summary>
     /// Table that owns this field
     /// </summary>
-    public Table Table => _table;
+    public Table Table { get; protected set; }
 
     /// <summary>
     /// Data object type property definition, that corresponds to this field
     /// </summary>
-    public PropertyCorrespondence? EntityPropertyCorrespondence => _entityPropertyCorrespondence;
+    public PropertyCorrespondence? EntityPropertyCorrespondence { get; protected set; }
 
     /// <summary>
     /// Default value (string literal, or null, if there is no default value)
     /// </summary>
-    public string? DefaultValue => _defaultValue;
+    public string? DefaultValue { get; protected set; }
 
     /// <summary>
     /// Is value unique throughout a table
     /// </summary>
-    public bool Unique => _unique;
+    public bool Unique { get; protected set; }
 
     /// <summary>
     /// Table field constructor with an explicit value, based on a property definition
     /// </summary>
     /// <param name="tableAndEntityCorrespondence"></param>
     /// <param name="propertyDefinition"></param>
-    public ValueField(TableAndEntityCorrespondence tableAndEntityCorrespondence, PropertyDefinition propertyDefinition)
+    /// <param name="generateConstraintsInline"></param>
+    protected ValueField(TableAndEntityCorrespondence tableAndEntityCorrespondence, PropertyDefinition propertyDefinition, bool generateConstraintsInline)
     {
-        _table = tableAndEntityCorrespondence.Table;
-        _name = NameHelper.NameToUnderscoreSeparatedName(propertyDefinition.Names[NaturalLanguageEnum.En]);
-        _nullable = propertyDefinition.FunctionalType.Nullable;
-        _unique = propertyDefinition.FunctionalType.Unique;
-        _entityPropertyCorrespondence = new PropertyCorrespondence
-        {
-            PropertyDefinition = propertyDefinition,
-            TableField = this,
-            TableAndEntityCorrespondence = tableAndEntityCorrespondence
-        };
-    }
+        GuardRule.Forbid.Null(tableAndEntityCorrespondence, nameof(tableAndEntityCorrespondence));
+        GuardRule.Forbid.Null(propertyDefinition, nameof(propertyDefinition));
 
-    public void Init()
-    {
-        var propDef = _entityPropertyCorrespondence.PropertyDefinition;
+        Table = tableAndEntityCorrespondence.Table;
+        Name = NameHelper.NameToUnderscoreSeparatedName(propertyDefinition.Names[NaturalLanguageEnum.En]);
+        Nullable = propertyDefinition.FunctionalType.Nullable;
+        Unique = propertyDefinition.FunctionalType.Unique;
+        EntityPropertyCorrespondence = new PropertyCorrespondence(this, tableAndEntityCorrespondence, propertyDefinition);
+        _generateConstraintsInline = generateConstraintsInline;
+
+        var propDef = EntityPropertyCorrespondence.PropertyDefinition;
 
         // Set the SQL type and default value.
         // TODO: Make SQL types as close to SQL standard as possible
         if (propDef.FunctionalType is PFTBoolean)
         {
-            _sqlType = _boolSqlType;
+            SqlType = BoolSqlType;
 
-            if (_entityPropertyCorrespondence.PropertyDefinition.DefaultValue is not null)
+            if (EntityPropertyCorrespondence.PropertyDefinition.DefaultValue is not null)
             {
-                _defaultValue = (bool)_entityPropertyCorrespondence.PropertyDefinition.DefaultValue
+                DefaultValue = (bool)EntityPropertyCorrespondence.PropertyDefinition.DefaultValue
                     ? "1"
                     : "0";
             }
         }
         else if (propDef.FunctionalType is PFTDateTime)
         {
-            SetupDateTimeField(propDef);
+            SqlType = DateTimeSqlType;
         }
         else if (propDef.FunctionalType is PFTDecimal)
         {
-            _sqlType = "decimal(10, 2)";
+            SqlType = "decimal(10, 2)";
 
-            if (_entityPropertyCorrespondence.PropertyDefinition.DefaultValue is not null)
+            if (EntityPropertyCorrespondence.PropertyDefinition.DefaultValue is not null)
             {
-                _defaultValue = ((decimal)_entityPropertyCorrespondence.PropertyDefinition.DefaultValue).ToString(CultureInfo.InvariantCulture);
+                DefaultValue = ((decimal)EntityPropertyCorrespondence.PropertyDefinition.DefaultValue).ToString(CultureInfo.InvariantCulture);
             }
         }
         else if (propDef.FunctionalType is PFTInteger)
         {
-            _sqlType = "integer";
+            SqlType = "integer";
 
-            if (_entityPropertyCorrespondence.PropertyDefinition.DefaultValue is not null)
+            if (EntityPropertyCorrespondence.PropertyDefinition.DefaultValue is not null)
             {
-                _defaultValue = ((int)_entityPropertyCorrespondence.PropertyDefinition.DefaultValue).ToString();
+                DefaultValue = ((int)EntityPropertyCorrespondence.PropertyDefinition.DefaultValue).ToString();
             }
         }
         else if (propDef.FunctionalType is PFTUniqueCode)
@@ -152,18 +146,18 @@ public abstract class ValueField : ITableField
     /// <returns>SQL declaration of a table field</returns>
     public virtual string[] GenerateText()
     {
-        var result = string.Format("{0}{1}{2} {3} {4}", _quoteSymbol, _name, _quoteSymbol, _sqlType, _nullable ? "null" : "not null");
+        var result = string.Format("{0}{1}{2} {3} {4}", ObjectNameOpeningQuoteSymbol, Name, ObjectNameClosingQuoteSymbol, SqlType, Nullable ? "null" : "not null");
 
         if (_generateConstraintsInline)
         {
-            if (_unique)
+            if (Unique)
             {
                 result += " " + DBSchemaHelper.C_KEYWORD_UNIQUE;
             }
 
-            if (_defaultValue is not null)
+            if (DefaultValue is not null)
             {
-                result += string.Format(" {0} {1}", DBSchemaHelper.C_KEYWORD_DEFAULT, _defaultValue);
+                result += string.Format(" {0} {1}", DBSchemaHelper.C_KEYWORD_DEFAULT, DefaultValue);
             }
         }
 

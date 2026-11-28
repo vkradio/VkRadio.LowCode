@@ -6,13 +6,18 @@ public class MsSqlSchemaDeploymentScript : SchemaDeploymentScript
 {
     public MsSqlSchemaDeploymentScript(DBSchemaDomainModel dbSchemaDomainModel)
         : base(dbSchemaDomainModel)
-        => _quoteSymbol = "\"";
+    {
+    }
+
+    public override string ObjectNameOpeningQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public override string ObjectNameClosingQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
 
     public override string[] Generate()
     {
-        var target = _dbSchemaDomainModel.ArtefactGeneratorSql.Target;
+        var target = DbSchemaDomainModel.ArtefactGeneratorSql.Target;
         var project = target.Project;
-        var generator = _dbSchemaDomainModel.ArtefactGeneratorSql;
+        var generator = DbSchemaDomainModel.ArtefactGeneratorSql;
 
         var result = new List<string>();
 
@@ -20,9 +25,9 @@ public class MsSqlSchemaDeploymentScript : SchemaDeploymentScript
             ? generator.DevelopmentDbParams.Value.DbName
             : "INSERT_ACTUAL_DB_NAME_HERE";
 
-        result.Add($"create database \"{dbName}\";");
+        result.Add($"create database {ObjectNameOpeningQuoteSymbol}{dbName}{ObjectNameClosingQuoteSymbol};");
         result.Add("go");
-        result.Add($"use \"{dbName}\";");
+        result.Add($"use {ObjectNameOpeningQuoteSymbol}{dbName}{ObjectNameClosingQuoteSymbol};");
         result.Add("go");
         result.Add(string.Empty);
 

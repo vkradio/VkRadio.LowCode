@@ -38,7 +38,7 @@ public class ArtefactGeneratorSql : ArtefactGenerator
         const string c_sigleFileName = "dbschema.sql";
 
         DBSchemaMetaModel = _dbSchemaDomainModelConstructor(DomainModel, this);
-        DBSchemaMetaModel.Init();
+        DBSchemaMetaModel.InitGeneration();
 
         // Generate artefacts
         var scriptStrings = DBSchemaMetaModel.SchemaDeploymentScript.Generate();

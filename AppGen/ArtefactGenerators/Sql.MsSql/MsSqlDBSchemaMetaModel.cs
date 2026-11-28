@@ -9,12 +9,7 @@ public class MsSqlDBSchemaMetaModel : DBSchemaDomainModel
 {
     protected override Table CreateTable(EntityDefinition entityDefinition)
     {
-        var tableDef = new MsSqlTable(GenerateTableName(entityDefinition), _schemaDeploymentScript);
-        
-        tableDef.PrimaryKey = new MsSqlPKSingle
-        {
-            Table = tableDef
-        };
+        var tableDef = new MsSqlTable(GenerateTableName(entityDefinition), SchemaDeploymentScript);
         
         return tableDef;
     }
@@ -22,18 +17,18 @@ public class MsSqlDBSchemaMetaModel : DBSchemaDomainModel
     protected override ValueField CreateTableFieldValue(TableAndEntityCorrespondence correspondense, PropertyDefinition propertyDefinition)
     {
         var vf = new MsSqlValueField(correspondense, propertyDefinition);
-        vf.Init();
+
         return vf;
     }
 
     protected override ForeignKeyField CreateForeignKeyField(TableAndEntityCorrespondence correspondense, PropertyDefinition propertyDefinition)
     {
         var fk = new MsSqlForeignKeyField(correspondense, propertyDefinition);
-        fk.Init();
+
         return fk;
     }
 
-    protected override PredefinedInsert CreatePredefinedInsert() => new MsSqlPredefinedInsert();
+    protected override PredefinedInsert CreatePredefinedInsert(Table table, SchemaDeploymentScript schemaDeploymentScript) => new MsSqlPredefinedInsert(table, schemaDeploymentScript);
 
     protected override FieldValueKey CreateFieldValueKey(PredefinedInsert predefinedInsert, ITableField field, Guid value) => new MsSqlFieldValueKey(predefinedInsert, field, value);
     
@@ -42,8 +37,6 @@ public class MsSqlDBSchemaMetaModel : DBSchemaDomainModel
     protected override string GetValueStringForUniqueCode(Guid value) => DBSchemaHelper.GuidToMsSqlValueString(value);
     
     protected override string GetDefaultStringRepForUniqueCodeGenerator() => throw new ApplicationException("GUID generator function not implemented/supported for target MsSQL.");
-    
-    //protected override string GetValueStringForString(string value) { return "N'" + value.Replace("'", "''").Replace("\n", "' + char(10) + N'") + "'"; } // CR = char(13), LF = char(10)
     
     protected override SchemaDeploymentScript CreateSchemaDeploymentScript() => new MsSqlSchemaDeploymentScript(this);
 

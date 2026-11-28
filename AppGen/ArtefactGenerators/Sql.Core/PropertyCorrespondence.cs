@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.Domain.PropertyDefinition;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 
@@ -7,22 +8,25 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 /// </summary>
 public class PropertyCorrespondence
 {
-    ITableField _tableField;
-    TableAndEntityCorrespondence _tableAndEntityCorrespondence;
-    PropertyDefinition _propertyDefinition;
+    public PropertyCorrespondence(ITableField tableField, TableAndEntityCorrespondence tableAndEntityCorrespondence, PropertyDefinition propertyDefinition)
+    {
+        TableField = GuardRule.Forbid.Null(tableField, nameof(tableField));
+        TableAndEntityCorrespondence = GuardRule.Forbid.Null(tableAndEntityCorrespondence, nameof(tableAndEntityCorrespondence));
+        PropertyDefinition = GuardRule.Forbid.Null(propertyDefinition, nameof(propertyDefinition));
+    }
 
     /// <summary>
     /// Table field
     /// </summary>
-    public ITableField TableField { get => _tableField; set => _tableField = value; }
+    public ITableField TableField { get; private set; }
 
     /// <summary>
     /// Mutual correspondence of Entity definition and a table
     /// </summary>
-    public TableAndEntityCorrespondence TableAndEntityCorrespondence { get => _tableAndEntityCorrespondence; set => _tableAndEntityCorrespondence = value; }
+    public TableAndEntityCorrespondence TableAndEntityCorrespondence { get; private set; }
 
     /// <summary>
     /// Property definition in Entity
     /// </summary>
-    public PropertyDefinition PropertyDefinition { get => _propertyDefinition; set => _propertyDefinition = value; }
+    public PropertyDefinition PropertyDefinition { get; private set; }
 }

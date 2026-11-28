@@ -60,7 +60,7 @@ public class ListsPackage : PackNS.Package
             component.Classes.Add(cls.Name, cls);
             component.MainClass = cls;
 
-            var correspondence = (TableAndEntityCorrespondence)dbModel.TableAndSourceCorrespondence[entityDef.Id];
+            var correspondence = (TableAndEntityCorrespondence)dbModel.TableAndSourceCorrespondences[entityDef.Id];
 
             var ctor = new CSConstructor(
                 cls,

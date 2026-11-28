@@ -14,11 +14,15 @@ class MsSqlForeignKeyField : ForeignKeyField, IMsSqlConstraint
     public MsSqlForeignKeyField(TableAndEntityCorrespondence tableAndEntityCorrespondence, PropertyDefinition propertyDefinition)
         : base(tableAndEntityCorrespondence, propertyDefinition)
     {
-        SqlType = C_SQL_TYPE;
-        QuoteSymbol = "\"";
     }
 
     public const string C_SQL_TYPE = "uniqueidentifier";
+
+    public override string ObjectNameOpeningQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public override string ObjectNameClosingQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public override string SqlType => C_SQL_TYPE;
 
     public IList<string> GenerateConstraints()
     {
@@ -26,12 +30,12 @@ class MsSqlForeignKeyField : ForeignKeyField, IMsSqlConstraint
 
         if (Unique)
         {
-            result.Add($"alter table {QuoteSymbol}{Table.Name}{QuoteSymbol} add constraint {QuoteSymbol}ux_{Table.Name}_{Name}{QuoteSymbol} unique nonclustered ({QuoteSymbol}{Name}{QuoteSymbol});");
+            result.Add($"alter table {ObjectNameOpeningQuoteSymbol}{Table.Name}{ObjectNameOpeningQuoteSymbol} add constraint {ObjectNameOpeningQuoteSymbol}ux_{Table.Name}_{Name}{ObjectNameOpeningQuoteSymbol} unique nonclustered ({ObjectNameOpeningQuoteSymbol}{Name}{ObjectNameOpeningQuoteSymbol});");
         }
 
         if (DefaultValue is not null)
         {
-            result.Add($"alter table {QuoteSymbol}{Table.Name}{QuoteSymbol} add constraint {QuoteSymbol}df_{Table.Name}_{Name}{QuoteSymbol} default {DefaultValue} for {QuoteSymbol}{Name}{QuoteSymbol};");
+            result.Add($"alter table {ObjectNameOpeningQuoteSymbol}{Table.Name}{ObjectNameOpeningQuoteSymbol} add constraint {ObjectNameOpeningQuoteSymbol}df_{Table.Name}_{Name}{ObjectNameOpeningQuoteSymbol} default {DefaultValue} for {ObjectNameOpeningQuoteSymbol}{Name}{ObjectNameOpeningQuoteSymbol};");
         }
 
         return result;

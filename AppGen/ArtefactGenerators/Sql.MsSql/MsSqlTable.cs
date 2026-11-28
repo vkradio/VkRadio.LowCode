@@ -7,17 +7,16 @@ public class MsSqlTable : Table
     public MsSqlTable(string name, SchemaDeploymentScript schemaDeploymentScript)
         : base(name, schemaDeploymentScript)
     {
-        _quoteSymbol = "\"";
+        PrimaryKey = new MsSqlPKSingle(this);
     }
+
+    public override string ObjectNameOpeningQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
+
+    public override string ObjectNameClosingQuoteSymbol => MsSqlCommons.ObjectNameQuoteSymbol;
 
     public IList<string> GenerateConstraints()
     {
         var result = new List<string>();
-
-        //if (_primaryKey != null)
-        //{
-        //    result.AddRange(((MsSqlPKSingle)_primaryKey).GenerateConstraints());
-        //}
 
         foreach (var field in AllFields)
         {

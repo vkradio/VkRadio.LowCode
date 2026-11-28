@@ -5,8 +5,7 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.MsSql;
 public class MsSqlFieldValueKey : FieldValueKey
 {
     public MsSqlFieldValueKey(PredefinedInsert predefinedInsert, ITableField field, Guid value)
-        : base(predefinedInsert, field)
+        : base(field, DBSchemaHelper.GuidToMsSqlValueString(value), predefinedInsert)
     {
-        Value = DBSchemaHelper.GuidToMsSqlValueString(value);
     }
 }

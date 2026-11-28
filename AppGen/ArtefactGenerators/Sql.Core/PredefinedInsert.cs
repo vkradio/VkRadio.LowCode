@@ -1,19 +1,36 @@
-﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
+﻿using VkRadio.Patterns.Guards;
 
-public class PredefinedInsert : ITextDefinition
+namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
+
+public abstract class PredefinedInsert : ITextDefinition
 {
     protected const string c_insertPattern = "insert into {0}{1}{2} ({3}) values ({4});";
 
-    protected SchemaDeploymentScript _schemaDeploymentScript;
-    protected List<FieldValue> _fieldValues = [];
-    protected Table _table;
-    protected string _quoteSymbol = string.Empty;
+    protected readonly List<FieldValue> _fieldValues = [];
 
-    public SchemaDeploymentScript SchemaDeploymentScript { get => _schemaDeploymentScript; set => _schemaDeploymentScript = value; }
+    protected PredefinedInsert(Table table, SchemaDeploymentScript schemaDeploymentScript)
+    {
+        Table = GuardRule.Forbid.Null(table, nameof(table));
+        SchemaDeploymentScript = GuardRule.Forbid.Null(schemaDeploymentScript, nameof(schemaDeploymentScript));
+    }
 
-    public IList<FieldValue> FieldValues => _fieldValues;
+    public SchemaDeploymentScript SchemaDeploymentScript { get; protected set; }
 
-    public Table Table { get => _table; set => _table = value; }
+    public IReadOnlyList<FieldValue> FieldValues => _fieldValues.AsReadOnly();
+
+    public Table Table { get; protected set; }
+
+    public abstract string ObjectNameOpeningQuoteSymbol { get; }
+
+    public abstract string ObjectNameClosingQuoteSymbol { get; }
+
+    public void AddFieldValue(FieldValue fieldValue)
+    {
+        GuardRule.Forbid.Null(fieldValue, nameof(fieldValue));
+        GuardRule.Forbid.Expression(fv => _fieldValues.Any(x => x.Field.Name.Equals(fv.Field.Name)), fieldValue, $"{nameof(fieldValue)} contains duplicated field: {fieldValue.Field.Name}", nameof(fieldValue));
+
+        _fieldValues.Add(fieldValue);
+    }
 
     public string[] GenerateText()
     {
@@ -26,7 +43,7 @@ public class PredefinedInsert : ITextDefinition
                 fieldsText += ", ";
             }
 
-            fieldsText += _quoteSymbol + fv.Field.Name + _quoteSymbol;
+            fieldsText += ObjectNameOpeningQuoteSymbol + fv.Field.Name + ObjectNameClosingQuoteSymbol;
         }
 
         var valuesText = string.Empty;
@@ -45,22 +62,10 @@ public class PredefinedInsert : ITextDefinition
         [
             string.Format(
                 c_insertPattern,
-                _quoteSymbol, _table.Name, _quoteSymbol,
+                ObjectNameOpeningQuoteSymbol, Table.Name, ObjectNameClosingQuoteSymbol,
                 fieldsText,
                 valuesText
             )
         ];
-    }
-
-    public static int PredefinedInsertComparer(PredefinedInsert insert1, PredefinedInsert insert2)
-    {
-        var result = string.Compare(insert1.Table.Name, insert2.Table.Name);
-
-        if (result == 0)
-        {
-            result = string.Compare(insert1.FieldValues[0].Value, insert2.FieldValues[0].Value);
-        }
-
-        return result;
     }
 }

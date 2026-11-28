@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.Domain;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 
@@ -7,16 +8,33 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 /// </summary>
 public class TableAndEntityCorrespondence : TableAndSourceCorrespondence
 {
-    EntityDefinition _entityDefinition;
-    List<PropertyCorrespondence> _propertyCorrespondences = [];
+    private readonly List<PropertyCorrespondence> _propertyCorrespondences = [];
+
+    public TableAndEntityCorrespondence(Table table, DBSchemaDomainModel dbSchemaDomainModel, EntityDefinition entityDefinition)
+        : base(table, dbSchemaDomainModel)
+    {
+        EntityDefinition = GuardRule.Forbid.Null(entityDefinition, nameof(entityDefinition));
+    }
 
     /// <summary>
     /// Entity definition
     /// </summary>
-    public EntityDefinition EntityDefinition { get => _entityDefinition; set => _entityDefinition = value; }
+    public EntityDefinition EntityDefinition { get; private set; }
 
     /// <summary>
     /// Correspondence of table fields to Entity properties
     /// </summary>
-    public IList<PropertyCorrespondence> PropertyCorrespondences => _propertyCorrespondences;
+    public IReadOnlyList<PropertyCorrespondence> PropertyCorrespondences => _propertyCorrespondences.AsReadOnly();
+
+    public void AddPropertyCorrespondence(PropertyCorrespondence propertyCorrespondence)
+    {
+        GuardRule.Forbid.Expression(
+            pk => _propertyCorrespondences.Any(x => x.PropertyDefinition.Id == pk.PropertyDefinition.Id),
+            propertyCorrespondence,
+            $"{nameof(propertyCorrespondence)} has duplicate PropertyDefinition Id: {propertyCorrespondence.PropertyDefinition.Id}",
+            nameof(propertyCorrespondence)
+        );
+
+        _propertyCorrespondences.Add(propertyCorrespondence);
+    }
 }

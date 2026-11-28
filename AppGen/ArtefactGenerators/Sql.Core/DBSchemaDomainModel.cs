@@ -9,10 +9,7 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 
 public abstract class DBSchemaDomainModel
 {
-    protected DomainModel _domainModel;
-    protected ArtefactGeneratorSql _artefactGeneratorSql;
-    protected SchemaDeploymentScript _schemaDeploymentScript;
-    protected Dictionary<Guid, TableAndSourceCorrespondence> _tableAndSourceCorrespondence = new();
+    protected readonly Dictionary<Guid, TableAndSourceCorrespondence> _tableAndSourceCorrespondences = [];
     protected bool _supportsForeignKeyConstraints;
 
     protected abstract Table CreateTable(EntityDefinition entityDefinition);
@@ -23,7 +20,7 @@ public abstract class DBSchemaDomainModel
 
     protected abstract ForeignKeyField CreateForeignKeyField(TableAndEntityCorrespondence correspondense, PropertyDefinition propertyDefinition);
 
-    protected abstract PredefinedInsert CreatePredefinedInsert();
+    protected abstract PredefinedInsert CreatePredefinedInsert(Table table, SchemaDeploymentScript schemaDeploymentScript);
 
     protected abstract FieldValueKey CreateFieldValueKey(PredefinedInsert predefinedInsert, ITableField field, Guid value);
 
@@ -39,13 +36,13 @@ public abstract class DBSchemaDomainModel
 
     protected abstract SchemaDeploymentScript CreateSchemaDeploymentScript();
 
-    public DomainModel DomainModel => _domainModel;
+    public DomainModel DomainModel { get; protected set; }
 
-    public ArtefactGeneratorSql ArtefactGeneratorSql => _artefactGeneratorSql;
+    public ArtefactGeneratorSql ArtefactGeneratorSql { get; protected set; }
 
-    public SchemaDeploymentScript SchemaDeploymentScript => _schemaDeploymentScript;
+    public SchemaDeploymentScript SchemaDeploymentScript { get; protected set; } = default!;
 
-    public IDictionary<Guid, TableAndSourceCorrespondence> TableAndSourceCorrespondence => _tableAndSourceCorrespondence;
+    public IReadOnlyDictionary<Guid, TableAndSourceCorrespondence> TableAndSourceCorrespondences => _tableAndSourceCorrespondences.AsReadOnly();
 
     public bool GenerateConstraintsInline { get; protected set; }
 
@@ -87,27 +84,22 @@ public abstract class DBSchemaDomainModel
         return refTableName;
     }
 
-    public void Init()
+    public void InitGeneration()
     {
-        _schemaDeploymentScript = CreateSchemaDeploymentScript();
+        SchemaDeploymentScript = CreateSchemaDeploymentScript();
 
         #region 1. Generate table declarations based on data object type definitions
-        foreach (var dotDef in _domainModel.AllEntityDefinitions.Values)
+        foreach (var entityDef in DomainModel.AllEntityDefinitions.Values)
         {
-            var tableDef = CreateTable(dotDef);
+            var tableDef = CreateTable(entityDef);
 
-            var correspondence = new TableAndEntityCorrespondence
-            {
-                DBSchemaDomainModel = this,
-                EntityDefinition = dotDef,
-                Table = tableDef
-            };
+            var correspondence = new TableAndEntityCorrespondence(tableDef, this, entityDef);
 
-            _tableAndSourceCorrespondence.Add(correspondence.EntityDefinition.Id, correspondence);
+            _tableAndSourceCorrespondences.Add(correspondence.EntityDefinition.Id, correspondence);
 
-            _schemaDeploymentScript.Tables.Add(tableDef.Name, tableDef);
+            SchemaDeploymentScript.Tables.Add(tableDef.Name, tableDef);
 
-            foreach (var propDef in dotDef.PropertyDefinitions.Values)
+            foreach (var propDef in entityDef.PropertyDefinitions.Values)
             {
                 ITableField? field = null;
 
@@ -115,7 +107,7 @@ public abstract class DBSchemaDomainModel
                 if (!(propDef.FunctionalType is PFTLink))
                 {
                     var vf = CreateTableFieldValue(correspondence, propDef);
-                    tableDef.ValueFields.Add(vf);
+                    tableDef.AddValueField(vf);
                     field = vf;
                 }
                 else
@@ -125,31 +117,29 @@ public abstract class DBSchemaDomainModel
                     if (!(propDef.FunctionalType is PFTTablePart || propDef.FunctionalType is PFTBackReferencedTable))
                     {
                         field = CreateForeignKeyField(correspondence, propDef);
-                        tableDef.ForeignKeyFields.Add((ForeignKeyField)field);
+                        tableDef.AddForeignKeyField((ForeignKeyField)field);
                     }
                 }
 
-                if (field is not null)
+                if (field is not null && field.EntityPropertyCorrespondence is not null)
                 {
-                    correspondence.PropertyCorrespondences.Add(field.EntityPropertyCorrespondence);
+                    correspondence.AddPropertyCorrespondence(field.EntityPropertyCorrespondence);
                 }
             }
         }
         #endregion
 
         #region 2. Generate descriptions for predefined inserts of data rows
-        foreach (var entDef in _domainModel.AllEntityDefinitions.Values)
+        foreach (var entDef in DomainModel.AllEntityDefinitions.Values)
         {
             foreach (var pde in entDef.PredefinedEntityInstances)
             {
-                var corr = (TableAndEntityCorrespondence)_tableAndSourceCorrespondence[entDef.Id];
+                var corr = (TableAndEntityCorrespondence)_tableAndSourceCorrespondences[entDef.Id];
 
-                var pi = CreatePredefinedInsert();
-                pi.SchemaDeploymentScript = _schemaDeploymentScript;
-                pi.Table = corr.Table;
-                _schemaDeploymentScript.PredefinedInserts.Add(pi);
+                var pi = CreatePredefinedInsert(corr.Table, SchemaDeploymentScript);
+                SchemaDeploymentScript.AddPredefinedInsert(pi);
 
-                pi.FieldValues.Add(CreateFieldValueKey(pi, (PKSingle)corr.Table.PrimaryKey, pde.Id));
+                pi.AddFieldValue(CreateFieldValueKey(pi, (PKSingle)corr.Table.PrimaryKey, pde.Id));
 
                 foreach (var pCorr in corr.PropertyCorrespondences)
                 {
@@ -205,25 +195,20 @@ public abstract class DBSchemaDomainModel
                         valueObjectAsString = valueObject?.ToString() ?? string.Empty;
                     }
 
-                    var fv = new FieldValue
-                    {
-                        PredefinedInsert = pi,
-                        Field = pCorr.TableField,
-                        Value = valueObjectAsString
-                    };
+                    var fv = new FieldValue(pCorr.TableField, valueObjectAsString, pi);
 
-                    pi.FieldValues.Add(fv);
+                    pi.AddFieldValue(fv);
                 }
             }
         }
 
-        _schemaDeploymentScript.PredefinedInserts.Sort(PredefinedInsert.PredefinedInsertComparer);
+        SchemaDeploymentScript.SortPredefinedInserts();
         #endregion
 
         #region 3. Generate FK links
         if (_supportsForeignKeyConstraints)
         {
-            foreach (var srcCorr in _tableAndSourceCorrespondence.Values)
+            foreach (var srcCorr in _tableAndSourceCorrespondences.Values)
             {
                 var corr = srcCorr as TableAndEntityCorrespondence;
 
@@ -245,46 +230,31 @@ public abstract class DBSchemaDomainModel
                     {
                         var fkConstraint = new ForeignKeyConstraint(
                             corr.Table.Name,
-                            GetReferencedTableName(propCorr, _tableAndSourceCorrespondence),
+                            GetReferencedTableName(propCorr, _tableAndSourceCorrespondences),
                             propCorr.TableField.Name,
                             dependentLink.OnDeleteAction
                         );
 
-                        _schemaDeploymentScript.FKConstraints.Add(fkConstraint);
+                        SchemaDeploymentScript.AddFkConstraint(fkConstraint);
                     }
                 }
             }
         }
 
-        _schemaDeploymentScript.FKConstraints.Sort((fk1, fk2) =>
-        {
-            var result = string.Compare(fk1.TableName, fk2.TableName);
-
-            if (result == 0)
-            {
-                result = string.Compare(fk1.RefFieldName, fk2.RefFieldName);
-
-                //if (result == 0)
-                //{
-                //    result = string.Compare(fk1.RefTableName, fk2.RefTableName);
-                //}
-            }
-
-            return result;
-        });
+        SchemaDeploymentScript.SortFkConsraints();
         #endregion
     }
 
     public DBSchemaDomainModel(DomainModel domainModel, ArtefactGeneratorSql artefactGeneratorSql)
     {
-        _domainModel = GuardRule.Forbid.Null(domainModel, nameof(domainModel));
-        _artefactGeneratorSql = GuardRule.Forbid.Null(artefactGeneratorSql, nameof(artefactGeneratorSql));
+        DomainModel = GuardRule.Forbid.Null(domainModel, nameof(domainModel));
+        ArtefactGeneratorSql = GuardRule.Forbid.Null(artefactGeneratorSql, nameof(artefactGeneratorSql));
     }
 
     /// <summary>
     /// Get a string literal for a Entity or predefined object property
     /// </summary>
-    /// <param name="value">String value of a DOT of predefined object</param>
+    /// <param name="value">String value of an entity of a predefined object</param>
     /// <returns>String literal adapted for a particular SQL dialect</returns>
     public virtual string GetValueStringForString(string value) { return "'" + value.Replace("'", "''").Replace("\n", "' + char(10) + '") + "'"; } // CR = char(13), LF = char(10)
 }

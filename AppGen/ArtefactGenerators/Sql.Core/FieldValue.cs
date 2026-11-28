@@ -1,14 +1,19 @@
-﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
+﻿using VkRadio.Patterns.Guards;
+
+namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 
 public class FieldValue
 {
-    ITableField _field;
-    string _value;
-    PredefinedInsert _predefinedInsert;
+    public FieldValue(ITableField tableField, string value, PredefinedInsert predefinedInsert)
+    {
+        Field = GuardRule.Forbid.Null(tableField, nameof(tableField));
+        Value = GuardRule.Forbid.Null(value, nameof(value));
+        PredefinedInsert = GuardRule.Forbid.Null(predefinedInsert, nameof(predefinedInsert));
+    }
 
-    public ITableField Field { get => _field; set => _field = value; }
+    public ITableField Field { get; private set; }
 
-    public string Value { get => _value; set => _value = value; }
+    public string Value { get; private set; }
 
-    public PredefinedInsert PredefinedInsert { get => _predefinedInsert; set => _predefinedInsert = value; }
+    public PredefinedInsert PredefinedInsert { get; private set; }
 }

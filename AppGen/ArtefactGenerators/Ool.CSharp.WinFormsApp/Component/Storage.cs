@@ -205,14 +205,21 @@ public class Storage : CSComponentWMainClass
 
         if (orderByProperty is not null)
         {
-            var quoteSymbol = tableAndDotCorrespondence.DBSchemaDomainModel.SchemaDeploymentScript.QuoteSymbol;
+            var openingQuoteSymbol = tableAndDotCorrespondence.DBSchemaDomainModel.SchemaDeploymentScript.ObjectNameOpeningQuoteSymbol;
 
-            if (quoteSymbol == "\"")
+            if (openingQuoteSymbol == "\"")
             {
-                quoteSymbol = "\\" + quoteSymbol;
+                openingQuoteSymbol = "\\" + openingQuoteSymbol;
             }
 
-            ctor.BodyStrings.Add(string.Format("_defaultOrderBy = \"{0}{1}{0}{2}\";", quoteSymbol, NameHelper.NameToUnderscoreSeparatedName(orderByProperty.Names), reverseOrder ? " desc" : string.Empty));
+            var closingQuoteSymbol = tableAndDotCorrespondence.DBSchemaDomainModel.SchemaDeploymentScript.ObjectNameClosingQuoteSymbol;
+
+            if (closingQuoteSymbol == "\"")
+            {
+                closingQuoteSymbol = "\\" + closingQuoteSymbol;
+            }
+
+            ctor.BodyStrings.Add(string.Format("_defaultOrderBy = \"{0}{1}{3}{2}\";", openingQuoteSymbol, NameHelper.NameToUnderscoreSeparatedName(orderByProperty.Names), reverseOrder ? " desc" : string.Empty, closingQuoteSymbol));
         }
         #endregion
     }
@@ -461,7 +468,7 @@ public class Storage : CSComponentWMainClass
     {
         var entityClassName = CSharpHelper.GenerateEntityClassName(entityDefinition);
         var storageClassName = entityClassName + "Storage";
-        var correspondence = (TableAndEntityCorrespondence)dbModel.TableAndSourceCorrespondence[entityDefinition.Id];
+        var correspondence = (TableAndEntityCorrespondence)dbModel.TableAndSourceCorrespondences[entityDefinition.Id];
 
         var storageClass = new CSClass(
             storageClassName,

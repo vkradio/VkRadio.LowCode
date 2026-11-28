@@ -2,9 +2,8 @@
 
 public abstract class FieldValueKey : FieldValue
 {
-    public FieldValueKey(PredefinedInsert predefinedInsert, ITableField field)
+    protected FieldValueKey(ITableField field, string value, PredefinedInsert predefinedInsert)
+        : base(field, value, predefinedInsert)
     {
-        PredefinedInsert = predefinedInsert;
-        Field = field;
     }
 }

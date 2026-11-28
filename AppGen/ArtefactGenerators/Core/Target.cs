@@ -1,6 +1,7 @@
 ﻿using System.Xml.Linq;
 using VkRadio.LowCode.AppGen.Domain;
 using VkRadio.LowCode.AppGen.Domain.Names;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Core;
 
@@ -66,6 +67,11 @@ public class Target : IUnique
         Func<ArtefactTypeEnum, DomainModel, Target, NaturalLanguageEnum, ArtefactGenerator> artefactGeneratorConstructor
     )
     {
+        GuardRule.Forbid.Null(project, nameof(project));
+        GuardRule.Forbid.Null(xelTarget, nameof(xelTarget));
+        GuardRule.Forbid.Null(dependsOnIds, nameof(dependsOnIds));
+        GuardRule.Forbid.Null(artefactGeneratorConstructor, nameof(artefactGeneratorConstructor));
+
         Id = id;
         Type = type;
         Project = project;
@@ -76,14 +82,6 @@ public class Target : IUnique
         ArtefactGenerator = artefactGeneratorConstructor(type, project.DomainModel, this, project.UILanguage);
         ArtefactGenerator.InitFromTargetXElement(xelTarget);
     }
-
-    protected virtual void InitConcrete(XElement xelTarget)
-    {
-    }
-
-    //public void WireToProject(ArtefactGenerationProject project) => Project = project;
-
-    //public virtual Task InitializeAfterLoad() => Task.CompletedTask;
 
     /// <summary>
     /// Load target from XML node
@@ -154,8 +152,6 @@ public class Target : IUnique
             artefactGeneratorConstructor
         );
 
-        target.InitConcrete(xelTarget);
-
         return target;
     }
 
@@ -163,7 +159,7 @@ public class Target : IUnique
     /// Generate target artefacts
     /// </summary>
     /// <returns>null - if success, otherwise return error message</returns>
-    public string GenerateArtefacts() => ArtefactGenerator.Generate();
+    public string? GenerateArtefacts() => ArtefactGenerator.Generate();
 
     /// <summary>
     /// Deferred dependency linkage

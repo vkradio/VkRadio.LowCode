@@ -1,8 +1,13 @@
-﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
+﻿using VkRadio.Patterns.Guards;
+
+namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 
 public abstract class PrimaryKey
 {
-    protected Table _table;
+    public Table Table { get; protected set; }
 
-    public Table Table { get => _table; set => _table = value; }
+    protected PrimaryKey(Table table)
+    {
+        Table = GuardRule.Forbid.Null(table, nameof(table));
+    }
 }
