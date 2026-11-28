@@ -1,23 +1,25 @@
 ﻿using System.Reflection;
+using VkRadio.Patterns.Guards;
 using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 
 public class ComponentFromEmbeddedResource : Component
 {
-    string _resourceName;
-    string _namespaceName;
+    private readonly string _resourceName;
 
-    public ComponentFromEmbeddedResource(PackNS.Package package, string name, string namespaceName) : this(package, name, name, namespaceName)
+    private readonly string _namespaceName;
+
+    public ComponentFromEmbeddedResource(PackNS.Package package, string name, string namespaceName)
+        : this(package, name, name, namespaceName)
     {
     }
 
     public ComponentFromEmbeddedResource(PackNS.Package package, string name, string resourceName, string namespaceName)
+        : base(package, name, null, false)
     {
-        Package = package;
-        Name = name;
-        _resourceName = resourceName;
-        _namespaceName = namespaceName;
+        _resourceName = GuardRule.Forbid.NullOrEmpty(resourceName, nameof(resourceName));
+        _namespaceName = GuardRule.Forbid.NullOrEmpty(namespaceName, nameof(namespaceName));
     }
 
     public override void GenerateComponent()

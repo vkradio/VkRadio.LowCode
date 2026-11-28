@@ -6,9 +6,8 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 public abstract class ProjectFile : ComponentWPredefinedCode
 {
     public ProjectFile(CSharpProjectAbstract project)
+        : base(project, $"{project.RootNamespace}.csproj")
     {
-        Package = project;
-        _emitUtf8Bom = true;
-        Name = project.RootNamespace + ".csproj";
+        EmitUtf8Bom = true;
     }
 }

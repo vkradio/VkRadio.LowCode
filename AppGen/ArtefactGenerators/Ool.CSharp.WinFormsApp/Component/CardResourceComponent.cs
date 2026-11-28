@@ -6,13 +6,8 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 public class CardResourceComponent : ComponentWPredefinedCode
 {
     public CardResourceComponent(PackNS.Package package, string componentName)
-    {
-        _emitUtf8Bom = true;
-        _lastLineWNewLine = false;
-        Package = package;
-        Name = componentName;
-
-        _predefinedCode = [
+        : base(package, componentName, new List<string>
+        {
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
             "<root>",
             "  <!-- ",
@@ -133,6 +128,9 @@ public class CardResourceComponent : ComponentWPredefinedCode
             "    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>",
             "  </resheader>",
             "</root>"
-        ];
+        })
+    {
+        EmitUtf8Bom = true;
+        LastLineWNewLine = false;
     }
 }

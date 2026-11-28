@@ -3,21 +3,18 @@ using VkRadio.LowCode.AppGen.Domain.Names;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 
-public class StorageSingleFile : CSComponent
+public class StorageSingleFile : CSComponentWMainClass
 {
     public StorageSingleFile(ModelPackage package, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
+        : base(package, "Storages.cs", $"{package.ParentPackage.RootNamespace}.Model.Storage")
     {
-        Package = package;
-        Name = "Storages.cs";
-        Namespace = $"{package.ParentPackage.RootNamespace}.Model.Storage";
+        _systemUsings.Add("System");
+        _systemUsings.Add("System.Collections.Generic");
+        _systemUsings.Add("System.Data.Common");
+        _userUsings.Add($"{package.ParentPackage.RootNamespace}.Model.DOT");
+        _userUsings.Add("VkRadio.LowCode.Libs.Orm");
 
-        SystemUsings.Add("System");
-        SystemUsings.Add("System.Collections.Generic");
-        SystemUsings.Add("System.Data.Common");
-        UserUsings.Add($"{package.ParentPackage.RootNamespace}.Model.DOT");
-        UserUsings.Add("VkRadio.LowCode.Libs.Orm");
-
-        var dbModel = package.ParentPackage.ParentPackage.DBbSchemaModel;
+        var dbModel = package.ParentPackage.ParentPackage.DbSchemaModel;
 
         foreach (var entityDef in package.ParentPackage.ParentPackage.DomainModel.AllEntityDefinitions.Values)
         {

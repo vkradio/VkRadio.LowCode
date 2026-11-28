@@ -17,12 +17,14 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 
 public class GuiPackage : PackNS.Package
 {
+    public const string c_packageName = "Gui";
+
     ElementsPackage _elementsPackage;
     LaunchersPackage _launchersPackage;
     ListsPackage _listsPackage;
 
     public GuiPackage(CSharpProjectBase parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportHiDpi)
-        : base(parentPackage, "Gui")
+        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         _elementsPackage = new ElementsPackage(this, preferNaturalLanguageForComments, uiLanguage, parentPackage.ParentPackage.Generator.SupportNullableReferenceTypes);
         _subpackages.Add(_elementsPackage.Name, _elementsPackage);
@@ -34,17 +36,12 @@ public class GuiPackage : PackNS.Package
         _subpackages.Add(_listsPackage.Name, _listsPackage);
 
         #region UiRegistry.cs component
-        var uiRegistryComp = new CSComponentWMainClass
-        {
-            Package = this,
-            Name = "UiRegistry.cs",
-            Namespace = string.Format("{0}.Gui", ParentPackage.RootNamespace),
-        };
+        var uiRegistryComp = new CSComponentWMainClass(this, "UiRegistry.cs", $"{ParentPackage.RootNamespace}.Gui");
         var userUsings = new string[] { "VkRadio.LowCode.Libs.Gui.WinForms", string.Format("{0}.Gui.Launchers", ParentPackage.RootNamespace) }.OrderBy(x => x);
 
         foreach (var uu in userUsings)
         {
-            uiRegistryComp.UserUsings.Add(uu);
+            uiRegistryComp.AddUserUsing(uu);
         }
 
         _components.Add(uiRegistryComp.Name, uiRegistryComp);
@@ -54,26 +51,20 @@ public class GuiPackage : PackNS.Package
             uiRegistryComp,
             new XmlComment(preferNaturalLanguageForComments == NaturalLanguageEnum.Ru ? "Реестр запускальщиков средств UI" : "Registry of UI launchers")
         );
-        uiRegistryComp.Classes.Add(clsUiRegistry.Name, clsUiRegistry);
-        uiRegistryComp.MainClass = clsUiRegistry;
+        uiRegistryComp.AddClass(clsUiRegistry, true);
 
         var mm = ParentPackage.ParentPackage.DomainModel;
-        var dbMM = ParentPackage.ParentPackage.DBbSchemaModel;
+        var dbMM = ParentPackage.ParentPackage.DbSchemaModel;
 
         var classes = new List<CSharpHelper.ClassNameEntityDefPair>();
         
         foreach (var component in _launchersPackage.Components.Values.Cast<CSComponentWMainClass>())
         {
-            EntityDefinition? thisEntityDef = null;
-
-            foreach (var entDef in mm.AllEntityDefinitions.Values)
-            {
-                if (CSharpHelper.GenerateEntityClassName(entDef) == component.MainClass.Name[3..])
-                {
-                    thisEntityDef = entDef;
-                    break;
-                }
-            }
+            var thisEntityDef = mm
+                .AllEntityDefinitions
+                .Values
+                .Where(x => CSharpHelper.GenerateEntityClassName(x) == component.MainClass.Name[3..])
+                .FirstOrDefault() ?? throw new InvalidOperationException($"Entity for component {component.MainClass.Name} not found");
 
             classes.Add(
                 new CSharpHelper.ClassNameEntityDefPair
@@ -204,7 +195,7 @@ public class GuiPackage : PackNS.Package
         #endregion
     }
 
-    public new CSharpProjectBase ParentPackage => (CSharpProjectBase)_parentPackage;
+    public new CSharpProjectBase ParentPackage => (CSharpProjectBase)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 
     public ElementsPackage ElementsPackage => _elementsPackage;
 

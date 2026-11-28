@@ -6,9 +6,8 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 public abstract class AssemblyInfoAbstract : ComponentWPredefinedCode
 {
     public AssemblyInfoAbstract(PropertiesPackageAbstract package)
+        : base(package, "AssemblyInfo.cs")
     {
-        Package = package;
-        _emitUtf8Bom = true;
-        Name = "AssemblyInfo.cs";
+        EmitUtf8Bom = true;
     }
 }

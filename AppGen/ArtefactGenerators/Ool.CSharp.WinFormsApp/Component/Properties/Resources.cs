@@ -6,11 +6,10 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 public class Resources : ComponentWPredefinedCode
 {
     public Resources(PropertiesPackageAbstract package)
+        : base(package, "Resources.resx")
     {
-        Package = package;
-        _emitUtf8Bom = true;
-        _lastLineWNewLine = false;
-        Name = "Resources.resx";
+        EmitUtf8Bom = true;
+        LastLineWNewLine = false;
 
         _predefinedCode.Add("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
         _predefinedCode.Add("<root>");

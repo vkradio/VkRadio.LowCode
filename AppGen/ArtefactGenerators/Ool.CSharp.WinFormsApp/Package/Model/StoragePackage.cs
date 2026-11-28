@@ -19,26 +19,22 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 
 public class StoragePackage: PackNS.Package
 {
+    private const string c_packageName = "Storage";
+
     // TODO: Unify this method with contructor (below) because there are lots of duplicated logic
     public static CSComponentWMainClass CreateStorageRegistryComponent(DomainModel domainModel, PackNS.Package package, string namespaceName, NaturalLanguageEnum preferNaturalLanguageForComments)
     {
-        var storageRegistryComponent = new CSComponentWMainClass
-        {
-            Package = package,
-            Name = "StorageRegistry.cs",
-            Namespace = namespaceName
-        };
-        package.Components.Add(storageRegistryComponent.Namespace, storageRegistryComponent);
+        var storageRegistryComponent = new CSComponentWMainClass(package, "StorageRegistry.cs", namespaceName);
+        package.AddComponent(storageRegistryComponent);
 
         var clsStorageRegistry = new CSClass(
             "StorageRegistry",
             storageRegistryComponent,
             new XmlComment(preferNaturalLanguageForComments == NaturalLanguageEnum.Ru ? "Реестр хранилищ ОД" : "Data object storage registry")
         );
-        storageRegistryComponent.Classes.Add(clsStorageRegistry.Name, clsStorageRegistry);
-        storageRegistryComponent.MainClass = clsStorageRegistry;
+        storageRegistryComponent.AddClass(clsStorageRegistry, true);
 
-        storageRegistryComponent.UserUsings.Add("VkRadio.LowCode.Libs.Orm");
+        storageRegistryComponent.AddUserUsing("VkRadio.LowCode.Libs.Orm");
 
         var classDescriptors = new List<CSharpHelper.ClassNameEntityDefPair>();
 
@@ -169,10 +165,10 @@ public class StoragePackage: PackNS.Package
     }
 
     public StoragePackage(ModelPackage parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
-        : base(parentPackage, "Storage")
+        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         var domainModel = ParentPackage.ParentPackage.ParentPackage.DomainModel;
-        var dbModel = ParentPackage.ParentPackage.ParentPackage.DBbSchemaModel;
+        var dbModel = ParentPackage.ParentPackage.ParentPackage.DbSchemaModel;
 
         var storageNamespace = string.Format("{0}.Model.Storage", ParentPackage.ParentPackage.RootNamespace);
 
@@ -186,12 +182,7 @@ public class StoragePackage: PackNS.Package
         }
 
         #region Create a component StorageRegistry.cs.
-        var storageRegistryComponent = new CSComponentWMainClass
-        {
-            Package = this,
-            Name = "StorageRegistry.cs",
-            Namespace = storageNamespace
-        };
+        var storageRegistryComponent = new CSComponentWMainClass(this, "StorageRegistry.cs", storageNamespace);
         _components.Add(storageRegistryComponent.Namespace, storageRegistryComponent);
 
         var clsStorageRegistry = new CSClass(
@@ -199,9 +190,9 @@ public class StoragePackage: PackNS.Package
             storageRegistryComponent,
             new XmlComment(preferNaturalLanguageForComments == NaturalLanguageEnum.Ru ? "Реестр хранилищ ОД" : "Object data storage registry")
         );
-        storageRegistryComponent.Classes.Add(clsStorageRegistry.Name, clsStorageRegistry);
+        storageRegistryComponent.AddClass(clsStorageRegistry);
 
-        storageRegistryComponent.UserUsings.Add("VkRadio.LowCode.Libs.Orm");
+        storageRegistryComponent.AddUserUsing("VkRadio.LowCode.Libs.Orm");
 
         var classes = new List<CSharpHelper.ClassNameEntityDefPair>();
 
@@ -337,5 +328,5 @@ public class StoragePackage: PackNS.Package
         #endregion
     }
 
-    new public ModelPackage ParentPackage => (ModelPackage)_parentPackage;
+    new public ModelPackage ParentPackage => (ModelPackage)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 }

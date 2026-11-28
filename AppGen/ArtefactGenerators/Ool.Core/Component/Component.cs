@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.Domain;
+using VkRadio.Patterns.Guards;
 using ClassNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
 using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
@@ -10,6 +11,17 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 public abstract class Component
 {
     protected string _name;
+
+    protected readonly Dictionary<string, ClassNS.Class> _classes = [];
+
+    protected Component(PackNS.Package package, string name, EntityDefinition? entityDefinition = null, bool doNotOverwriteIfAlreadyExists = false)
+    {
+        Package = GuardRule.Forbid.Null(package, nameof(package));
+        _name = GuardRule.Forbid.NullOrEmpty(name, nameof(name));
+        EntityDefinition = entityDefinition;
+        FullPath = Path.Combine(package.FullPath, _name);
+        DoNotOverwriteIfAlreadyExists = doNotOverwriteIfAlreadyExists;
+    }
 
     /// <summary>
     /// Owning package
@@ -67,12 +79,20 @@ public abstract class Component
     /// <summary>
     /// Containg classes
     /// </summary>
-    public Dictionary<string, ClassNS.Class> Classes { get; private set; } = [];
+    public IReadOnlyDictionary<string, ClassNS.Class> Classes => _classes.AsReadOnly();
 
     /// <summary>
-    /// Corresponding DOT definition
+    /// Corresponding Entity definition
     /// </summary>
-    public EntityDefinition EntityDefinition { get; set; }
+    public EntityDefinition? EntityDefinition { get; set; }
+
+    public void AddClass(ClassNS.Class addClass)
+    {
+        GuardRule.Forbid.Null(addClass, nameof(addClass));
+        GuardRule.Forbid.Expression((ClassNS.Class cls) => _classes.Any(x => x.Key == cls.Name), addClass, $"Class with same name ({addClass.Name}) already exists in a component {Name}", nameof(addClass));
+
+        _classes.Add(addClass.Name, addClass);
+    }
 
     public abstract void GenerateComponent();
 }

@@ -1,33 +1,44 @@
 ﻿using System.Text;
+using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 
 /// <summary>
 /// Component with a predefined code content
 /// </summary>
-public class ComponentWPredefinedCode: Component
+public class ComponentWPredefinedCode : Component
 {
-    protected List<string> _predefinedCode = [];
-    protected bool _emitUtf8Bom;
-    protected bool _lastLineWNewLine = true;
+    protected readonly List<string> _predefinedCode;
 
-    public IList<string> PredefinedCode => _predefinedCode;
+    public ComponentWPredefinedCode(PackNS.Package package, string name, List<string>? predefinedCode = null)
+        : base(package, name, null, false)
+    {
+        _predefinedCode = predefinedCode is not null
+            ? new List<string>(predefinedCode)
+            : new List<string>();
+    }
 
-    public bool EmitUtf8Bom { get => _emitUtf8Bom; set => _emitUtf8Bom = value; }
+    public IReadOnlyList<string> PredefinedCode => _predefinedCode.AsReadOnly();
 
-    public bool LastLineWNewLine { get => _lastLineWNewLine; set => _lastLineWNewLine = value; }
+    public bool EmitUtf8Bom { get; set; }
+
+    public bool LastLineWNewLine { get; set; } = true;
+
+    public void AppendPredefinedCodeLine(string? codeLine) => _predefinedCode.Add(codeLine ?? string.Empty);
+
+    public void AppendPredefinedCode(IEnumerable<string>? codeLines) => _predefinedCode.AddRange(codeLines ?? Enumerable.Empty<string>());
 
     public override void GenerateComponent()
     {
         if (!(DoNotOverwriteIfAlreadyExists && File.Exists(FullPath)))
         {
-            using var sw = new StreamWriter(FullPath, false, new UTF8Encoding(_emitUtf8Bom));
+            using var sw = new StreamWriter(FullPath, false, new UTF8Encoding(EmitUtf8Bom));
 
             for (var i = 0; i <= _predefinedCode.Count - 1; i++)
             {
                 sw.Write(_predefinedCode[i]);
 
-                if (_lastLineWNewLine || i != _predefinedCode.Count - 1)
+                if (LastLineWNewLine || i != _predefinedCode.Count - 1)
                 {
                     sw.WriteLine();
                 }

@@ -2,8 +2,11 @@
 
 public class CSharpProjectLauncher : CSharpProjectAbstract
 {
+    private const string c_projectName = "launcher";
+
     public CSharpProjectLauncher(CSharpSolution miniSolution, Guid projectGuid)
-        : base(miniSolution, "launcher", projectGuid)
+        : base(miniSolution, c_projectName, projectGuid)
     {
+        FullPath = Path.Combine(miniSolution.FullPath, c_projectName);
     }
 }

@@ -1,23 +1,30 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
+using VkRadio.Patterns.Guards;
+using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 
 public class CSComponentWMainClass : CSComponent
 {
-    CSClass _mainClass;
+    private CSClass? _mainClass;
 
-    public CSClass MainClass
+    public CSComponentWMainClass(PackNS.Package package, string name, string namespaceName)
+        : base(package, name, namespaceName)
     {
-        get => _mainClass;
+    }
 
-        set
+    public CSClass MainClass => _mainClass ?? throw new InvalidOperationException($"Main class for component {Name} not set");
+
+    public void AddClass(CSClass cSharpClass, bool isMain)
+    {
+        GuardRule.Forbid.Null(cSharpClass, nameof(cSharpClass));
+        GuardRule.Forbid.Expression((CSClass cls) => _classes.Any(x => x.Key == cls.Name), cSharpClass, $"Class {cSharpClass.Name} already exists in the component {Name}", nameof(cSharpClass));
+
+        _classes.Add(cSharpClass.Name, cSharpClass);
+
+        if (isMain)
         {
-            _mainClass = value;
-
-            if (!Classes.ContainsKey(_mainClass.Name))
-            {
-                Classes.Add(_mainClass.Name, _mainClass);
-            }
+            _mainClass = cSharpClass;
         }
     }
 }

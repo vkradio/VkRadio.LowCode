@@ -2,8 +2,11 @@
 
 public class CSharpProjectExtension : CSharpProjectAbstract
 {
+    private const string c_projectName = "extension";
+
     public CSharpProjectExtension(CSharpSolution miniSolution, Guid projectGuid)
-        : base(miniSolution, "extension", projectGuid)
+        : base(miniSolution, c_projectName, projectGuid)
     {
+        FullPath = Path.Combine(miniSolution.FullPath, c_projectName);
     }
 }

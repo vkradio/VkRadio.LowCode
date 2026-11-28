@@ -7,8 +7,10 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 
 public class ModelPackage : PackNS.Package
 {
+    private const string c_packageName = "Model";
+
     public ModelPackage(CSharpProjectBase parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage)
-        : base(parentPackage, "Model")
+        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         var generator = (ArtefactGeneratorCSharpClassic)parentPackage.ParentPackage.ArtefactGenerationTarget.ArtefactGenerator;
 
@@ -32,7 +34,7 @@ public class ModelPackage : PackNS.Package
         }
     }
 
-    public new CSharpProjectBase ParentPackage => (CSharpProjectBase)_parentPackage;
+    public new CSharpProjectBase ParentPackage => (CSharpProjectBase)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 
     public EntityPackage? EntityPackage { get; private set; }
 

@@ -46,7 +46,6 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
     {
         // Create model of package of C# source code, based on database schema model.
         var solution = new CSharpSolution(this, ((ArtefactGeneratorSql)MsSqlTarget.ArtefactGenerator).DBSchemaMetaModel, _preferNaturalLanguageForComments, _uiLanguage, SupportHiDpi);
-        solution.Init();
 
         // Generate artefacts.
         solution.GeneratePackage();

@@ -59,7 +59,7 @@ public abstract class ValueField : ITableField
     /// <summary>
     /// Data object type property definition, that corresponds to this field
     /// </summary>
-    public PropertyCorrespondence? EntityPropertyCorrespondence { get; protected set; }
+    public PropertyCorrespondence EntityPropertyCorrespondence { get; protected set; }
 
     /// <summary>
     /// Default value (string literal, or null, if there is no default value)

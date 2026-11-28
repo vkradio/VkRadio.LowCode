@@ -1,13 +1,35 @@
 ﻿using System.Text;
+using VkRadio.Patterns.Guards;
 using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 
 public class CSComponent : CompNS.Component
 {
-    protected List<string> _systemUsings = [];
-    protected List<string> _userUsings = [];
-    protected string _namespace;
+    private void AddUsing(string usingName, bool toSystem, string paramName)
+    {
+        GuardRule.Forbid.NullOrEmpty(usingName, paramName);
+        GuardRule.Forbid.Expression((string us) => (toSystem ? _systemUsings : _userUsings).Any(x => x == us), usingName, $"{paramName} already exists in the component {Name}");
+
+        (toSystem ? _systemUsings : _userUsings).Add(usingName);
+    }
+
+    protected readonly List<string> _systemUsings = [];
+
+    protected readonly List<string> _userUsings = [];
+
+    public CSComponent(PackNS.Package package, string name, string namespaceName, List<string>? systemUsings = null, List<string>? userUsings = null)
+        : base(package, name)
+    {
+        Namespace = GuardRule.Forbid.NullOrEmpty(namespaceName, nameof(namespaceName));
+        _systemUsings = systemUsings ?? new List<string>();
+        _userUsings = userUsings ?? new List<string>();
+    }
+
+    public void AddSystemUsing(string systemUsing) => AddUsing(systemUsing, true, nameof(systemUsing));
+
+    public void AddUserUsing(string userUsing) => AddUsing(userUsing, false, nameof(userUsing));
 
     public override void GenerateComponent()
     {
@@ -33,7 +55,7 @@ public class CSComponent : CompNS.Component
             text.Add(string.Empty);
         }
 
-        text.Add("namespace " + _namespace);
+        text.Add("namespace " + Namespace);
         text.Add("{");
 
         foreach (var cls in Classes.Values)
@@ -57,9 +79,9 @@ public class CSComponent : CompNS.Component
         }
     }
 
-    public IList<string> SystemUsings => _systemUsings;
+    public IReadOnlyList<string> SystemUsings => _systemUsings.AsReadOnly();
 
-    public IList<string> UserUsings => _userUsings;
+    public IReadOnlyList<string> UserUsings => _userUsings.AsReadOnly();
 
-    public string Namespace { get => _namespace; set => _namespace = value; }
+    public string Namespace { get; protected set; }
 }

@@ -11,11 +11,13 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 
 public class LaunchersPackage : PackNS.Package
 {
-    public LaunchersPackage(GuiPackage in_parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage)
-        : base(in_parentPackage, "Launchers")
+    private const string c_packageName = "Launchers";
+
+    public LaunchersPackage(GuiPackage parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage)
+        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         var mm = ParentPackage.ParentPackage.ParentPackage.DomainModel;
-        var dbMM = ParentPackage.ParentPackage.ParentPackage.DBbSchemaModel;
+        var dbMM = ParentPackage.ParentPackage.ParentPackage.DbSchemaModel;
 
         // For each data object type definition create a component with a corresponding class
         var entityDefs = mm.AllEntityDefinitions.Values;
@@ -25,20 +27,17 @@ public class LaunchersPackage : PackNS.Package
             var typeName = CSharpHelper.GenerateEntityClassName(entDef);
             var uilName = "Uil" + typeName;
 
-            var component = new CSComponentWMainClass
+            var component = new CSComponentWMainClass(this, $"{uilName}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Gui.Launchers")
             {
-                Package = this,
-                Name = uilName + ".cs",
                 EntityDefinition = entDef,
-                Namespace = string.Format("{0}.Gui.Launchers", ParentPackage.ParentPackage.RootNamespace)
             };
             _components.Add(component.Name, component);
             var rootNamespace = ParentPackage.ParentPackage.RootNamespace;
-            component.UserUsings.Add(string.Format("{0}.Gui.Elements", rootNamespace));
-            component.UserUsings.Add(string.Format("{0}.Gui.Lists", rootNamespace));
-            component.UserUsings.Add(string.Format("{0}.Model.Storage", rootNamespace));
-            component.UserUsings.Add("VkRadio.LowCode.Libs.Gui.WinForms");
-            component.UserUsings.Add("VkRadio.LowCode.Libs.Orm");
+            component.AddUserUsing(string.Format("{0}.Gui.Elements", rootNamespace));
+            component.AddUserUsing(string.Format("{0}.Gui.Lists", rootNamespace));
+            component.AddUserUsing(string.Format("{0}.Model.Storage", rootNamespace));
+            component.AddUserUsing("VkRadio.LowCode.Libs.Gui.WinForms");
+            component.AddUserUsing("VkRadio.LowCode.Libs.Orm");
 
             var cls = new CSClass(
                 uilName,
@@ -46,8 +45,7 @@ public class LaunchersPackage : PackNS.Package
                 new XmlComment((preferNaturalLanguageForComments == NaturalLanguageEnum.Ru ? "Запускальщик средств UI для объектов " : "UI launcher for objects ") + NameHelper.GetLocalNameUpperCase(entDef.Names, preferNaturalLanguageForComments)),
                 "UILauncher"
             );
-            component.Classes.Add(cls.Name, cls);
-            component.MainClass = cls;
+            component.AddClass(cls, true);
 
             var ctor = new CSConstructor(
                 cls,
@@ -98,5 +96,5 @@ public class LaunchersPackage : PackNS.Package
         }
     }
 
-    public new GuiPackage ParentPackage => (GuiPackage)_parentPackage;
+    public new GuiPackage ParentPackage => (GuiPackage)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 }

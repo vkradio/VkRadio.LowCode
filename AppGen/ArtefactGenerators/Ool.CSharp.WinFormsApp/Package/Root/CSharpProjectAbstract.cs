@@ -7,7 +7,7 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 public abstract class CSharpProjectAbstract : PackNS.Package
 {
     public CSharpProjectAbstract(CSharpSolution solution, string name, Guid projectGuid)
-        : base(solution, name)
+        : base(solution, name, "ignore")
     {
         ProjectGuid = projectGuid;
         RootNamespace = $"{NameHelper.NameToUnderscoreSeparatedName(solution.DomainModel.Names)}_{_name}";
@@ -15,7 +15,7 @@ public abstract class CSharpProjectAbstract : PackNS.Package
 
     public Guid ProjectGuid { get; private set; }
 
-    public ProjectFile ProjectFile { get; protected set; }
+    public ProjectFile? ProjectFile { get; protected set; }
 
     public PropertiesPackageAbstract? PropertiesPackage { get; protected set; }
 

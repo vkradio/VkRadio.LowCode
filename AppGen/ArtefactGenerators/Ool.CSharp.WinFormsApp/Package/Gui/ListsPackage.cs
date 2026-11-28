@@ -21,13 +21,15 @@ public class ListsPackage : PackNS.Package
         Right
     }
 
-    const float c_pixelsPerSymbol = 200f / 36f;
+    private const float c_pixelsPerSymbol = 200f / 36f;
+
+    private const string c_packageName = "Lists";
 
     public ListsPackage(GuiPackage parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportHiDpi, bool supportNullableRefTypes)
-        : base(parentPackage, "Lists")
+        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         var model = ParentPackage.ParentPackage.ParentPackage.DomainModel;
-        var dbModel = ParentPackage.ParentPackage.ParentPackage.DBbSchemaModel;
+        var dbModel = ParentPackage.ParentPackage.ParentPackage.DbSchemaModel;
 
         // For each data object type definition create component with a corresponding class
         var entityDefs = model.AllEntityDefinitions.Values;
@@ -39,16 +41,13 @@ public class ListsPackage : PackNS.Package
 
             #region Main comonent of a card
             #region Initialize
-            var component = new CSComponentWMainClass
+            var component = new CSComponentWMainClass(this, $"{formName}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Gui.Lists")
             {
-                Package = this,
-                Name = formName + ".cs",
-                EntityDefinition = entityDef,
-                Namespace = $"{ParentPackage.ParentPackage.RootNamespace}.Gui.Lists"
+                EntityDefinition = entityDef
             };
             _components.Add(component.Name, component);
-            component.SystemUsings.Add("System.Windows.Forms");
-            component.UserUsings.Add("VkRadio.LowCode.Libs.Gui.WinForms");
+            component.AddSystemUsing("System.Windows.Forms");
+            component.AddUserUsing("VkRadio.LowCode.Libs.Gui.WinForms");
 
             var cls = new CSClass(
                 formName,
@@ -57,8 +56,7 @@ public class ListsPackage : PackNS.Package
                 "DOList",
                 true
             );
-            component.Classes.Add(cls.Name, cls);
-            component.MainClass = cls;
+            component.AddClass(cls, true);
 
             var correspondence = (TableAndEntityCorrespondence)dbModel.TableAndSourceCorrespondences[entityDef.Id];
 
@@ -291,5 +289,5 @@ public class ListsPackage : PackNS.Package
         }
     }
 
-    public new GuiPackage ParentPackage => (GuiPackage)_parentPackage;
+    public new GuiPackage ParentPackage => (GuiPackage)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 }

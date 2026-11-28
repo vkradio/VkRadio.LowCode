@@ -7,7 +7,7 @@ public class ProjectFileBaseLegacyFormat : ProjectFile
     public ProjectFileBaseLegacyFormat(CSharpProjectBase projectPackage)
         : base(projectPackage)
     {
-        _lastLineWNewLine = false;
+        LastLineWNewLine = false;
 
         var generator = (ArtefactGeneratorCSharpClassic)projectPackage.ParentPackage.ArtefactGenerationTarget.ArtefactGenerator;
         var cSharpAppTarget = generator.Target;

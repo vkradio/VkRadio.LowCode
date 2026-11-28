@@ -8,7 +8,7 @@ public class ProjectFileBaseSdkStyleFormat : ProjectFile
     public ProjectFileBaseSdkStyleFormat(CSharpProjectBase projectPackage)
         : base(projectPackage)
     {
-        _lastLineWNewLine = true;
+        LastLineWNewLine = true;
 
         var generator = (ArtefactGeneratorCSharpClassic)projectPackage.ParentPackage.ArtefactGenerationTarget.ArtefactGenerator;
 

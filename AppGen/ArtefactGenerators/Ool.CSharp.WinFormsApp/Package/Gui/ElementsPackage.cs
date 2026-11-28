@@ -15,6 +15,8 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 
 public class ElementsPackage : PackNS.Package
 {
+    private const string c_packageName = "Elements";
+
     Dictionary<string, CSComponentWMainClass> _mainComponents = [];
     Dictionary<string, ComponentWPredefinedCode> _designerComponents = [];
     Dictionary<string, ComponentWPredefinedCode> _resxComponents = [];
@@ -507,15 +509,19 @@ public class ElementsPackage : PackNS.Package
     #endregion
 
     #region Generating a *.Designer component of an element card
-    private static void GenerateWidgetConstructions(IList<string> predefinedCode, List<CSharpHelper.PropertyWidgetDescriptor> widgetDescs)
+    private static IEnumerable<string> GenerateWidgetConstructions(IReadOnlyList<string> predefinedCode, List<CSharpHelper.PropertyWidgetDescriptor> widgetDescs)
     {
+        var result = new List<string>();
+
         foreach (var wDesc in widgetDescs)
         {
-            predefinedCode.Add(string.Format("            this.{0} = new {1}();", wDesc.WidgetName, wDesc.WidgetType));
+            result.Add(string.Format("            this.{0} = new {1}();", wDesc.WidgetName, wDesc.WidgetType));
         }
+
+        return result;
     }
 
-    private static int SetupWidgetParameters(IList<CSharpHelper.PropertyWidgetDescriptor> widgetDescs, IList<string> predefinedCode)
+    private static IEnumerable<string> SetupWidgetParameters(IList<CSharpHelper.PropertyWidgetDescriptor> widgetDescs, IReadOnlyList<string> predefinedCode, out int out_formHeight)
     {
         const int c_widgetHeight = 37;
         const int c_widgetVertGap = 6;
@@ -523,6 +529,8 @@ public class ElementsPackage : PackNS.Package
 
         int widgetTop = 3;
         int tabIndex = 20;
+
+        var resultLines = new List<string>();
 
         foreach (var wDesc in widgetDescs)
         {
@@ -535,37 +543,37 @@ public class ElementsPackage : PackNS.Package
                 ? c_multilineRows * 20 + 17
                 : c_widgetHeight;
 
-            predefinedCode.Add("            // ");
-            predefinedCode.Add(string.Format("            // {0}", wDesc.WidgetName));
-            predefinedCode.Add("            // ");
-            predefinedCode.Add(string.Format("            this.{0}.{1} = \"{2}\";", wDesc.WidgetName, captionPropName, NameHelper.EncodeCSharpText(wDesc.WidgetCaption)));
+            resultLines.Add("            // ");
+            resultLines.Add(string.Format("            // {0}", wDesc.WidgetName));
+            resultLines.Add("            // ");
+            resultLines.Add(string.Format("            this.{0}.{1} = \"{2}\";", wDesc.WidgetName, captionPropName, NameHelper.EncodeCSharpText(wDesc.WidgetCaption)));
 
             if (wDesc.WidgetName.IndexOf("SEL_") == 0)
             {
-                predefinedCode.Add(string.Format("            this.{0}.EnabledCard = {1};", wDesc.WidgetName, canSelectString));
-                predefinedCode.Add(string.Format("            this.{0}.EnabledClear = {1};", wDesc.WidgetName, canSelectString));
-                predefinedCode.Add(string.Format("            this.{0}.EnabledSelect = true;", wDesc.WidgetName));
-                predefinedCode.Add(string.Format("            this.{0}.EnabledQuickSelect = {1};", wDesc.WidgetName, canSelectString));
+                resultLines.Add(string.Format("            this.{0}.EnabledCard = {1};", wDesc.WidgetName, canSelectString));
+                resultLines.Add(string.Format("            this.{0}.EnabledClear = {1};", wDesc.WidgetName, canSelectString));
+                resultLines.Add(string.Format("            this.{0}.EnabledSelect = true;", wDesc.WidgetName));
+                resultLines.Add(string.Format("            this.{0}.EnabledQuickSelect = {1};", wDesc.WidgetName, canSelectString));
             }
 
             var posOffset = isBoolProp
                 ? c_checkBoxOffset
                 : 0;
 
-            predefinedCode.Add(string.Format("            this.{0}.Location = new System.Drawing.Point({1}, {2});", wDesc.WidgetName, posOffset, widgetTop));
-            predefinedCode.Add(string.Format("            this.{0}.Name = \"{0}\";", wDesc.WidgetName));
+            resultLines.Add(string.Format("            this.{0}.Location = new System.Drawing.Point({1}, {2});", wDesc.WidgetName, posOffset, widgetTop));
+            resultLines.Add(string.Format("            this.{0}.Name = \"{0}\";", wDesc.WidgetName));
 
             if (isMultiline)
             {
-                predefinedCode.Add(string.Format("            this.{0}.Multiline = true;", wDesc.WidgetName));
-                predefinedCode.Add(string.Format("            this.{0}.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;", wDesc.WidgetName));
+                resultLines.Add(string.Format("            this.{0}.Multiline = true;", wDesc.WidgetName));
+                resultLines.Add(string.Format("            this.{0}.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;", wDesc.WidgetName));
             }
 
             if (wDesc.PropertyDefinition.FunctionalType is PFTMoney)
             {
                 var pftMoney = (PFTMoney)wDesc.PropertyDefinition.FunctionalType;
-                predefinedCode.Add(string.Format("            this.{0}.TreatAsDecimal = true;", wDesc.WidgetName));
-                predefinedCode.Add(string.Format("            this.{0}.DecimalPositions = {1};", wDesc.WidgetName, pftMoney.DecimalPositions));
+                resultLines.Add(string.Format("            this.{0}.TreatAsDecimal = true;", wDesc.WidgetName));
+                resultLines.Add(string.Format("            this.{0}.DecimalPositions = {1};", wDesc.WidgetName, pftMoney.DecimalPositions));
             }
 
             var sizeWidth = isMultiline
@@ -575,35 +583,37 @@ public class ElementsPackage : PackNS.Package
                     : c_widgetWidth
                 );
 
-            predefinedCode.Add(string.Format("            this.{0}.Size = new System.Drawing.Size({1}, {2});", wDesc.WidgetName, sizeWidth, widgetHeight));
-            predefinedCode.Add(string.Format("            this.{0}.TabIndex = {1};", wDesc.WidgetName, tabIndex));
+            resultLines.Add(string.Format("            this.{0}.Size = new System.Drawing.Size({1}, {2});", wDesc.WidgetName, sizeWidth, widgetHeight));
+            resultLines.Add(string.Format("            this.{0}.TabIndex = {1};", wDesc.WidgetName, tabIndex));
 
             if (wDesc.WidgetName.IndexOf("SEL_") == 0)
             {
-                predefinedCode.Add(string.Format("            this.{0}.UseCard = {1};", wDesc.WidgetName, canSelectString));
-                predefinedCode.Add(string.Format("            this.{0}.UseClear = {1};", wDesc.WidgetName, canSelectString));
-                predefinedCode.Add(string.Format("            this.{0}.UseSelect = true;", wDesc.WidgetName));
-                predefinedCode.Add(string.Format("            this.{0}.UseQuickSelect = {1};", wDesc.WidgetName, canSelectString));
+                resultLines.Add(string.Format("            this.{0}.UseCard = {1};", wDesc.WidgetName, canSelectString));
+                resultLines.Add(string.Format("            this.{0}.UseClear = {1};", wDesc.WidgetName, canSelectString));
+                resultLines.Add(string.Format("            this.{0}.UseSelect = true;", wDesc.WidgetName));
+                resultLines.Add(string.Format("            this.{0}.UseQuickSelect = {1};", wDesc.WidgetName, canSelectString));
             }
 
             if (!isBoolProp)
             {
-                predefinedCode.Add(string.Format("            this.{0}.Value = \"\";", wDesc.WidgetName));
+                resultLines.Add(string.Format("            this.{0}.Value = \"\";", wDesc.WidgetName));
             }
 
             widgetTop += widgetHeight + c_widgetVertGap;
             tabIndex++;
         }
 
-        return widgetTop;
+        out_formHeight = widgetTop;
+
+        return resultLines;
     }
     #endregion
 
     public ElementsPackage(GuiPackage parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportNullableRefTypes)
-        : base(parentPackage, "Elements")
+        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         var mm = ParentPackage.ParentPackage.ParentPackage.DomainModel;
-        var dbMM = ParentPackage.ParentPackage.ParentPackage.DBbSchemaModel;
+        var dbMM = ParentPackage.ParentPackage.ParentPackage.DbSchemaModel;
 
         // For each entity type definition create a component with a corresponding class
         var entityDefs = mm.AllEntityDefinitions.Values;
@@ -614,22 +624,19 @@ public class ElementsPackage : PackNS.Package
             var formName = "DOP" + name;
 
             #region Main component of a card
-            var panComponent = new CSComponentWMainClass
+            var panComponent = new CSComponentWMainClass(this, $"{formName}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Gui.Elements")
             {
-                Package = this,
-                Name = formName + ".cs",
-                EntityDefinition = entityDef,
-                Namespace = string.Format("{0}.Gui.Elements", ParentPackage.ParentPackage.RootNamespace)
+                EntityDefinition = entityDef
             };
             _components.Add(panComponent.Name, panComponent);
             _mainComponents.Add(panComponent.Name, panComponent);
-            panComponent.SystemUsings.Add("System");
-            panComponent.SystemUsings.Add("System.Collections.Generic");
-            panComponent.SystemUsings.Add("System.Windows.Forms");
-            panComponent.UserUsings.Add(string.Format("{0}.Model.DOT", ParentPackage.ParentPackage.RootNamespace));
-            panComponent.UserUsings.Add(string.Format("{0}.Model.Storage", ParentPackage.ParentPackage.RootNamespace));
-            panComponent.UserUsings.Add("VkRadio.LowCode.Libs.Gui.WinForms");
-            panComponent.UserUsings.Add("VkRadio.LowCode.Libs.Orm");
+            panComponent.AddSystemUsing("System");
+            panComponent.AddSystemUsing("System.Collections.Generic");
+            panComponent.AddSystemUsing("System.Windows.Forms");
+            panComponent.AddUserUsing(string.Format("{0}.Model.DOT", ParentPackage.ParentPackage.RootNamespace));
+            panComponent.AddUserUsing(string.Format("{0}.Model.Storage", ParentPackage.ParentPackage.RootNamespace));
+            panComponent.AddUserUsing("VkRadio.LowCode.Libs.Gui.WinForms");
+            panComponent.AddUserUsing("VkRadio.LowCode.Libs.Orm");
 
             var panClass = new CSClass(
                 formName,
@@ -638,8 +645,7 @@ public class ElementsPackage : PackNS.Package
                 "DOEditPanel",
                 true
             );
-            panComponent.Classes.Add(panClass.Name, panClass);
-            panComponent.MainClass = panClass;
+            panComponent.AddClass(panClass, true);
 
             List<CSharpHelper.PropertyWidgetDescriptor>
                 clearProps = [],
@@ -666,83 +672,82 @@ public class ElementsPackage : PackNS.Package
             #endregion
 
             #region *.Designer component
-            var designerComponent = new ComponentWPredefinedCode
+            var designerComponent = new ComponentWPredefinedCode(this, $"{formName}.Designer.cs")
             {
-                Package = this,
                 EmitUtf8Bom = true,
-                LastLineWNewLine = true,
-                Name = string.Format("{0}.Designer.cs", formName)
+                LastLineWNewLine = true
             };
             _components.Add(designerComponent.Name, designerComponent);
             _designerComponents.Add(designerComponent.Name, designerComponent);
 
-            designerComponent.PredefinedCode.Add(string.Format("namespace {0}.Gui.Elements", ParentPackage.ParentPackage.RootNamespace));
-            designerComponent.PredefinedCode.Add("{");
-            designerComponent.PredefinedCode.Add(string.Format("    partial class {0}", formName));
-            designerComponent.PredefinedCode.Add("    {");
-            designerComponent.PredefinedCode.Add("        /// <summary> ");
-            designerComponent.PredefinedCode.Add("        /// Required designer variable.");
-            designerComponent.PredefinedCode.Add("        /// </summary>");
-            designerComponent.PredefinedCode.Add("        private System.ComponentModel.IContainer components = null;");
-            designerComponent.PredefinedCode.Add(string.Empty);
-            designerComponent.PredefinedCode.Add("        /// <summary> ");
-            designerComponent.PredefinedCode.Add("        /// Clean up any resources being used.");
-            designerComponent.PredefinedCode.Add("        /// </summary>");
-            designerComponent.PredefinedCode.Add("        /// <param name=\"disposing\">true if managed resources should be disposed; otherwise, false.</param>");
-            designerComponent.PredefinedCode.Add("        protected override void Dispose(bool disposing)");
-            designerComponent.PredefinedCode.Add("        {");
-            designerComponent.PredefinedCode.Add("            if (disposing && (components != null))");
-            designerComponent.PredefinedCode.Add("            {");
-            designerComponent.PredefinedCode.Add("                components.Dispose();");
-            designerComponent.PredefinedCode.Add("            }");
-            designerComponent.PredefinedCode.Add("            base.Dispose(disposing);");
-            designerComponent.PredefinedCode.Add("        }");
-            designerComponent.PredefinedCode.Add(string.Empty);
-            designerComponent.PredefinedCode.Add("        #region Component Designer generated code");
-            designerComponent.PredefinedCode.Add(string.Empty);
-            designerComponent.PredefinedCode.Add("        /// <summary> ");
-            designerComponent.PredefinedCode.Add("        /// Required method for Designer support - do not modify ");
-            designerComponent.PredefinedCode.Add("        /// the contents of this method with the code editor.");
-            designerComponent.PredefinedCode.Add("        /// </summary>");
-            designerComponent.PredefinedCode.Add("        private void InitializeComponent()");
-            designerComponent.PredefinedCode.Add("        {");
+            designerComponent.AppendPredefinedCodeLine(string.Format("namespace {0}.Gui.Elements", ParentPackage.ParentPackage.RootNamespace));
+            designerComponent.AppendPredefinedCodeLine("{");
+            designerComponent.AppendPredefinedCodeLine(string.Format("    partial class {0}", formName));
+            designerComponent.AppendPredefinedCodeLine("    {");
+            designerComponent.AppendPredefinedCodeLine("        /// <summary> ");
+            designerComponent.AppendPredefinedCodeLine("        /// Required designer variable.");
+            designerComponent.AppendPredefinedCodeLine("        /// </summary>");
+            designerComponent.AppendPredefinedCodeLine("        private System.ComponentModel.IContainer components = null;");
+            designerComponent.AppendPredefinedCodeLine(string.Empty);
+            designerComponent.AppendPredefinedCodeLine("        /// <summary> ");
+            designerComponent.AppendPredefinedCodeLine("        /// Clean up any resources being used.");
+            designerComponent.AppendPredefinedCodeLine("        /// </summary>");
+            designerComponent.AppendPredefinedCodeLine("        /// <param name=\"disposing\">true if managed resources should be disposed; otherwise, false.</param>");
+            designerComponent.AppendPredefinedCodeLine("        protected override void Dispose(bool disposing)");
+            designerComponent.AppendPredefinedCodeLine("        {");
+            designerComponent.AppendPredefinedCodeLine("            if (disposing && (components != null))");
+            designerComponent.AppendPredefinedCodeLine("            {");
+            designerComponent.AppendPredefinedCodeLine("                components.Dispose();");
+            designerComponent.AppendPredefinedCodeLine("            }");
+            designerComponent.AppendPredefinedCodeLine("            base.Dispose(disposing);");
+            designerComponent.AppendPredefinedCodeLine("        }");
+            designerComponent.AppendPredefinedCodeLine(string.Empty);
+            designerComponent.AppendPredefinedCodeLine("        #region Component Designer generated code");
+            designerComponent.AppendPredefinedCodeLine(string.Empty);
+            designerComponent.AppendPredefinedCodeLine("        /// <summary> ");
+            designerComponent.AppendPredefinedCodeLine("        /// Required method for Designer support - do not modify ");
+            designerComponent.AppendPredefinedCodeLine("        /// the contents of this method with the code editor.");
+            designerComponent.AppendPredefinedCodeLine("        /// </summary>");
+            designerComponent.AppendPredefinedCodeLine("        private void InitializeComponent()");
+            designerComponent.AppendPredefinedCodeLine("        {");
 
             // 1. Create widgets for properties
-            GenerateWidgetConstructions(designerComponent.PredefinedCode, wDescs);
+            designerComponent.AppendPredefinedCode(GenerateWidgetConstructions(designerComponent.PredefinedCode, wDescs));
 
-            designerComponent.PredefinedCode.Add("            this.SuspendLayout();");
+            designerComponent.AppendPredefinedCodeLine("            this.SuspendLayout();");
 
             // 2. Setting up parameters of properties
-            var formHeight = SetupWidgetParameters(wDescs, designerComponent.PredefinedCode) + 42;
-            designerComponent.PredefinedCode.Add("            // ");
-            designerComponent.PredefinedCode.Add(string.Format("            // {0}", formName));
-            designerComponent.PredefinedCode.Add("            // ");
-            designerComponent.PredefinedCode.Add("            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);");
-            designerComponent.PredefinedCode.Add("            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;");
+            designerComponent.AppendPredefinedCode(SetupWidgetParameters(wDescs, designerComponent.PredefinedCode, out var formHeight));
+            formHeight += 42;
+            designerComponent.AppendPredefinedCodeLine("            // ");
+            designerComponent.AppendPredefinedCodeLine(string.Format("            // {0}", formName));
+            designerComponent.AppendPredefinedCodeLine("            // ");
+            designerComponent.AppendPredefinedCodeLine("            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);");
+            designerComponent.AppendPredefinedCodeLine("            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;");
 
             // 3. Add widgets to a form
             foreach (var wDesc in wDescs)
             {
-                designerComponent.PredefinedCode.Add(string.Format("            this.Controls.Add(this.{0});", wDesc.WidgetName));
+                designerComponent.AppendPredefinedCodeLine(string.Format("            this.Controls.Add(this.{0});", wDesc.WidgetName));
             }
 
-            designerComponent.PredefinedCode.Add(string.Format("            this.Name = \"{0}\";", formName));
-            designerComponent.PredefinedCode.Add(string.Format("            this.Size = new System.Drawing.Size({0}, {1});", c_panelWidth, formHeight));
-            designerComponent.PredefinedCode.Add("            this.ResumeLayout(false);");
-            designerComponent.PredefinedCode.Add(string.Empty);
-            designerComponent.PredefinedCode.Add("        }");
-            designerComponent.PredefinedCode.Add(string.Empty);
-            designerComponent.PredefinedCode.Add("        #endregion");
-            designerComponent.PredefinedCode.Add(string.Empty);
+            designerComponent.AppendPredefinedCodeLine(string.Format("            this.Name = \"{0}\";", formName));
+            designerComponent.AppendPredefinedCodeLine(string.Format("            this.Size = new System.Drawing.Size({0}, {1});", c_panelWidth, formHeight));
+            designerComponent.AppendPredefinedCodeLine("            this.ResumeLayout(false);");
+            designerComponent.AppendPredefinedCodeLine(string.Empty);
+            designerComponent.AppendPredefinedCodeLine("        }");
+            designerComponent.AppendPredefinedCodeLine(string.Empty);
+            designerComponent.AppendPredefinedCodeLine("        #endregion");
+            designerComponent.AppendPredefinedCodeLine(string.Empty);
 
             // 4. Declare class fields for widgets
             foreach (var wDesc in wDescs)
             {
-                designerComponent.PredefinedCode.Add(string.Format("        private {0} {1};", wDesc.WidgetType, wDesc.WidgetName));
+                designerComponent.AppendPredefinedCodeLine(string.Format("        private {0} {1};", wDesc.WidgetType, wDesc.WidgetName));
             }
 
-            designerComponent.PredefinedCode.Add("    }");
-            designerComponent.PredefinedCode.Add("}");
+            designerComponent.AppendPredefinedCodeLine("    }");
+            designerComponent.AppendPredefinedCodeLine("}");
             #endregion
 
             #region Card resource component
@@ -753,7 +758,7 @@ public class ElementsPackage : PackNS.Package
         }
     }
 
-    public new GuiPackage ParentPackage => (GuiPackage)_parentPackage;
+    public new GuiPackage ParentPackage => (GuiPackage)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 
     public IDictionary<string, CSComponentWMainClass> MainComponents => _mainComponents;
 

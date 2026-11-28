@@ -20,6 +20,8 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 
 public class EntityPackage : PackNS.Package
 {
+    private const string c_packageName = "DOT";
+
     #region InitNew method
     private static void GenerateInitVariablesForMethod(EntityDefinition entityDef, CSMethod method)
     {
@@ -857,7 +859,7 @@ public class EntityPackage : PackNS.Package
         GenerateValidateForMethod(entityDef, method, preferNaturalLanguageForComments, uiLanguage, supportNullableRefTypes);
     }
 
-    public static CSClass CreateEntityClass(CSComponent component, EntityDefinition entityDef, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportNullableRefTypes)
+    public static CSClass CreateEntityClass(CSComponentWMainClass component, EntityDefinition entityDef, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportNullableRefTypes)
     {
         var name = CSharpHelper.GenerateEntityClassName(entityDef);
 
@@ -868,7 +870,7 @@ public class EntityPackage : PackNS.Package
             "DbMappedDOT",
             true
         );
-        component.Classes.Add(result.Name, result);
+        component.AddClass(result, true);
 
         // Create class fields for different types of table fields:
 
@@ -950,10 +952,10 @@ public class EntityPackage : PackNS.Package
     }
 
     public EntityPackage(ModelPackage parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage)
-        : base(parentPackage, "DOT")
+        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         var model = ParentPackage.ParentPackage.ParentPackage.DomainModel;
-        var dbModel = ParentPackage.ParentPackage.ParentPackage.DBbSchemaModel;
+        var dbModel = ParentPackage.ParentPackage.ParentPackage.DbSchemaModel;
 
         // For each data object type definition create a component with a corresponding class
         var entityDefs = model.AllEntityDefinitions.Values;
@@ -962,25 +964,21 @@ public class EntityPackage : PackNS.Package
         {
             var name = CSharpHelper.GenerateEntityClassName(entityDef);
 
-            var modelComponent = new CSComponentWMainClass
+            var modelComponent = new CSComponentWMainClass(this, $"{name}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Model.DOT")
             {
-                Package = this,
-                Name = name + ".cs",
-                EntityDefinition = entityDef,
-                Namespace = $"{ParentPackage.ParentPackage.RootNamespace}.Model.DOT"
+                EntityDefinition = entityDef
             };
             _components.Add(modelComponent.Name, modelComponent);
-            modelComponent.SystemUsings.Add("System");
-            modelComponent.SystemUsings.Add("System.Collections.Generic");
-            modelComponent.SystemUsings.Add("System.Data");
-            modelComponent.SystemUsings.Add("System.Data.Common");
-            modelComponent.UserUsings.Add($"{ParentPackage.ParentPackage.RootNamespace}.Model.Storage");
-            modelComponent.UserUsings.Add("VkRadio.LowCode.Libs.Orm");
+            modelComponent.AddSystemUsing("System");
+            modelComponent.AddSystemUsing("System.Collections.Generic");
+            modelComponent.AddSystemUsing("System.Data");
+            modelComponent.AddSystemUsing("System.Data.Common");
+            modelComponent.AddUserUsing($"{ParentPackage.ParentPackage.RootNamespace}.Model.Storage");
+            modelComponent.AddUserUsing("VkRadio.LowCode.Libs.Orm");
 
             var modelClass = CreateEntityClass(modelComponent, entityDef, preferNaturalLanguageForComments, uiLanguage, parentPackage.ParentPackage.ParentPackage.Generator.SupportNullableReferenceTypes);
-            modelComponent.MainClass = modelClass;
         }
     }
 
-    public new ModelPackage ParentPackage => (ModelPackage)_parentPackage;
+    public new ModelPackage ParentPackage => (ModelPackage)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 }

@@ -10,11 +10,18 @@ using VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 using VkRadio.LowCode.AppGen.Domain;
 using VkRadio.LowCode.AppGen.Domain.Names;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition.ConcreteFunctionalTypes;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 
 public class Storage : CSComponentWMainClass
 {
+    private static string GetEntityClassName(EntityDefinition entityDefinition) => CSharpHelper.GenerateEntityClassName(GuardRule.Forbid.Null(entityDefinition, nameof(entityDefinition)));
+
+    private static string GetStorageClassName(EntityDefinition entityDefinition) => GetStorageClassName(GetEntityClassName(entityDefinition));
+
+    private static string GetStorageClassName(string entityClassName) => $"{GuardRule.Forbid.NullOrEmpty(entityClassName, nameof(entityClassName))}Storage";
+
     private static List<CSClassConstant> GenerateFieldConstants(
         TableAndEntityCorrespondence tableAndEntityCorrespondence,
         CSClass storageClass,
@@ -464,7 +471,7 @@ public class Storage : CSComponentWMainClass
         method.BodyStrings.Add($"return result{(isSingle ? ".Count != 0 ? result[0] : null" : string.Empty)};");
     }
 
-    public static CSClass CreateStorageClass(CSComponent component, EntityDefinition entityDefinition, DBSchemaDomainModel dbModel, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
+    public static CSClass CreateStorageClass(CSComponentWMainClass component, EntityDefinition entityDefinition, DBSchemaDomainModel dbModel, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
     {
         var entityClassName = CSharpHelper.GenerateEntityClassName(entityDefinition);
         var storageClassName = entityClassName + "Storage";
@@ -477,7 +484,7 @@ public class Storage : CSComponentWMainClass
             $"DOStorage<{storageClassName}, {entityClassName}>",
             true
         );
-        component.Classes.Add(storageClass.Name, storageClass);
+        component.AddClass(storageClass, true);
 
         // Create constants corresponding to table fields
         var decimalConstants = new List<int>();
@@ -499,22 +506,16 @@ public class Storage : CSComponentWMainClass
     }
 
     public Storage(StoragePackage parentPackage, EntityDefinition entityDefinition, string rootNamespace, DBSchemaDomainModel dbModel, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
+        : base(parentPackage, $"{GetStorageClassName(entityDefinition)}.cs", $"{rootNamespace}.Model.Storage")
     {
-        var entityClassName = CSharpHelper.GenerateEntityClassName(entityDefinition);
-        var storageClassName = entityClassName + "Storage";
-
-        Package = parentPackage;
-        Name = storageClassName + ".cs";
         EntityDefinition = entityDefinition;
-        Namespace = $"{rootNamespace}.Model.Storage";
 
-        SystemUsings.Add("System");
-        SystemUsings.Add("System.Collections.Generic");
-        SystemUsings.Add("System.Data.Common");
-        UserUsings.Add($"{rootNamespace}.Model.DOT");
-        UserUsings.Add("VkRadio.LowCode.Libs.Orm");
+        _systemUsings.Add("System");
+        _systemUsings.Add("System.Collections.Generic");
+        _systemUsings.Add("System.Data.Common");
+        _userUsings.Add($"{rootNamespace}.Model.DOT");
+        _userUsings.Add("VkRadio.LowCode.Libs.Orm");
 
         var storageClass = CreateStorageClass(this, entityDefinition, dbModel, preferNaturalLanguageForComments, supportNullableRefTypes);
-        MainClass = storageClass;
     }
 }

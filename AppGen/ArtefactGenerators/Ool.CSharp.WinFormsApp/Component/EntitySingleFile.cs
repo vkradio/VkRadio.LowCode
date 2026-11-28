@@ -3,20 +3,17 @@ using VkRadio.LowCode.AppGen.Domain.Names;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 
-public class EntitySingleFile : CSComponent
+public class EntitySingleFile : CSComponentWMainClass
 {
     public EntitySingleFile(ModelPackage package, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportNullRefTypes)
+        : base(package, "DOTs.cs", $"{package.ParentPackage.RootNamespace}.Model.DOT")
     {
-        Package = package;
-        Name = "DOTs.cs";
-        Namespace = $"{package.ParentPackage.RootNamespace}.Model.DOT";
-
-        SystemUsings.Add("System");
-        SystemUsings.Add("System.Collections.Generic");
-        SystemUsings.Add("System.Data");
-        SystemUsings.Add("System.Data.Common");
-        UserUsings.Add("orm.Db");
-        UserUsings.Add($"{package.ParentPackage.RootNamespace}.Model.Storage");
+        _systemUsings.Add("System");
+        _systemUsings.Add("System.Collections.Generic");
+        _systemUsings.Add("System.Data");
+        _systemUsings.Add("System.Data.Common");
+        _userUsings.Add("orm.Db");
+        _userUsings.Add($"{package.ParentPackage.RootNamespace}.Model.Storage");
 
         foreach (var entityDef in package.ParentPackage.ParentPackage.DomainModel.AllEntityDefinitions.Values)
         {

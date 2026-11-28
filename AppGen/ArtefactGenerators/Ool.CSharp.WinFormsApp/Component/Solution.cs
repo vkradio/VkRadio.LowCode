@@ -9,6 +9,9 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 /// </summary>
 public class Solution : ComponentWPredefinedCode
 {
+    private static string SolutionNameWOExtention(CSharpSolution solutionPackage) =>
+        Domain.Names.NameHelper.NameToUnderscoreSeparatedName(solutionPackage.DomainModel.Names);
+
     private string[] GetConfigBatch(Guid projectId)
     {
         var result = new string[]
@@ -30,13 +33,13 @@ public class Solution : ComponentWPredefinedCode
     }
 
     public Solution(CSharpSolution rootPackage)
+        : base(rootPackage, $"{SolutionNameWOExtention(rootPackage)}.sln")
     {
         var generator = rootPackage.Generator;
         var cSharpAppTarget = rootPackage.Generator.Target;
-        Package = rootPackage;
-        _emitUtf8Bom = true;
-        var name = Domain.Names.NameHelper.NameToUnderscoreSeparatedName(rootPackage.DomainModel.Names);
-        Name = name + ".sln";
+
+        EmitUtf8Bom = true;
+
         string? svnRelPath = null;
 
         if (!string.IsNullOrEmpty(generator.Target.Project.SvnWcRootPath))
@@ -55,11 +58,11 @@ public class Solution : ComponentWPredefinedCode
         _predefinedCode.Add($"VisualStudioVersion = 17.14.37806.7");
         _predefinedCode.Add($"MinimumVisualStudioVersion = 10.0.40219.1");
         _predefinedCode.AddRange(generator.LibsParams.GenerateSolutionProjectsEntryLines(rootPackage.FullPath));
-        _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{name}_base\", \"base\\{name}_base.csproj\", \"{{{rootPackage.BaseProject.ProjectGuid.ToString().ToUpper()}}}\"");
+        _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{SolutionNameWOExtention(rootPackage)}_base\", \"base\\{SolutionNameWOExtention(rootPackage)}_base.csproj\", \"{{{rootPackage.BaseProject.ProjectGuid.ToString().ToUpper()}}}\"");
         _predefinedCode.Add($"EndProject");
-        _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{name}_extension\", \"extension\\{name}_extension.csproj\", \"{{{rootPackage.ExtensionProject.ProjectGuid.ToString().ToUpper()}}}\"");
+        _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{SolutionNameWOExtention(rootPackage)}_extension\", \"extension\\{SolutionNameWOExtention(rootPackage)}_extension.csproj\", \"{{{rootPackage.ExtensionProject.ProjectGuid.ToString().ToUpper()}}}\"");
         _predefinedCode.Add($"EndProject");
-        _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{name}_launcher\", \"launcher\\{name}_launcher.csproj\", \"{{{rootPackage.LauncherProject.ProjectGuid.ToString().ToUpper()}}}\"");
+        _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{SolutionNameWOExtention(rootPackage)}_launcher\", \"launcher\\{SolutionNameWOExtention(rootPackage)}_launcher.csproj\", \"{{{rootPackage.LauncherProject.ProjectGuid.ToString().ToUpper()}}}\"");
         _predefinedCode.Add($"EndProject");
         _predefinedCode.Add($"Global");
         _predefinedCode.Add($"\tGlobalSection(SolutionConfigurationPlatforms) = preSolution");

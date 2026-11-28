@@ -6,15 +6,9 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 public class ListDesignerComponent : ComponentWPredefinedCode
 {
     public ListDesignerComponent(PackNS.Package package, string className, string rootNamespace)
-    {
-        _emitUtf8Bom = true;
-        _lastLineWNewLine = true;
-        Package = package;
-        Name = className + ".Designer.cs";
-
-        _predefinedCode =
-        [
-           $"namespace {rootNamespace}.Gui.Lists",
+        : base(package, $"{className}.Designer.cs", new List<string>
+        {
+            $"namespace {rootNamespace}.Gui.Lists",
             "{",
            $"    partial class {className}",
             "    {",
@@ -51,6 +45,9 @@ public class ListDesignerComponent : ComponentWPredefinedCode
             "        #endregion",
             "    }",
             "}"
-        ];
+        })
+    {
+        EmitUtf8Bom = true;
+        LastLineWNewLine = true;
     }
 }

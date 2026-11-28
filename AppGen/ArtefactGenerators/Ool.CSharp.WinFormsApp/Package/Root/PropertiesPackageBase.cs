@@ -1,4 +1,5 @@
-﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component.Properties;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.DotNetVersions;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component.Properties;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Root;
 
@@ -7,11 +8,14 @@ public class PropertiesPackageBase : PropertiesPackageAbstract
     public PropertiesPackageBase(CSharpProjectBase project)
         : base(project)
     {
-        base.AssemblyInfo = new AssemblyInfoBase(this);
-        _components.Add(AssemblyInfo.Name, AssemblyInfo);
+        if (!project.ParentPackage.Generator.DotNetVersion.IsModern())
+        {
+            base.AssemblyInfo = new AssemblyInfoBase(this);
+            _components.Add(base.AssemblyInfo.Name, base.AssemblyInfo);
+        }
     }
 
-    public new CSharpProjectBase ParentPackage => (CSharpProjectBase)_parentPackage;
+    public new CSharpProjectBase ParentPackage => (CSharpProjectBase)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 
-    public new AssemblyInfoBase AssemblyInfo => (AssemblyInfoBase)base.AssemblyInfo;
+    public new AssemblyInfoBase? AssemblyInfo => (AssemblyInfoBase?)base.AssemblyInfo;
 }

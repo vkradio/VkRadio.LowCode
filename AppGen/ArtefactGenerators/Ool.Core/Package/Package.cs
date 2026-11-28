@@ -1,4 +1,5 @@
-﻿using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+﻿using VkRadio.Patterns.Guards;
+using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
@@ -7,36 +8,38 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 /// </summary>
 public abstract class Package
 {
-    protected Package? _parentPackage;
-    protected Dictionary<string, Package> _subpackages = [];
-    protected string _fullPath;
-    protected string _name;
-    protected Dictionary<string, CompNS.Component> _components = [];
+    protected string _name = default!;
 
-    public Package()
-    {
-    }
+    protected readonly Dictionary<string, Package> _subpackages = [];
+    
+    protected readonly Dictionary<string, CompNS.Component> _components = [];
 
-    public Package(Package parentPackage, string name)
+    protected Package(Package? parentPackage, string name, string fullPath)
     {
-        _parentPackage = parentPackage;
-        Name = name;
+        ParentPackage = parentPackage;
+        _name = GuardRule.Forbid.NullOrEmpty(name, nameof(name));
+        FullPath = GuardRule.Forbid.NullOrEmpty(fullPath, nameof(fullPath));
     }
 
     /// <summary>
     /// Parent package (can be missing, if the current package is a root-level package)
     /// </summary>
-    public Package? ParentPackage => _parentPackage;
+    public Package? ParentPackage { get; protected set; }
 
     /// <summary>
     /// Subpackages
     /// </summary>
-    public IDictionary<string, Package> Subpackages => _subpackages;
+    public IReadOnlyDictionary<string, Package> Subpackages => _subpackages.AsReadOnly();
+
+    /// <summary>
+    /// Inner components (source code files)
+    /// </summary>
+    public IReadOnlyDictionary<string, CompNS.Component> Components => _components.AsReadOnly();
 
     /// <summary>
     /// Full path to a package directory
     /// </summary>
-    public string FullPath => _fullPath;
+    public string FullPath { get; protected set; }
 
     /// <summary>
     /// Package name
@@ -48,20 +51,31 @@ public abstract class Package
         set
         {
             _name = value;
-            _fullPath = Path.Combine(_parentPackage!.FullPath, _name);
+            FullPath = Path.Combine((ParentPackage ?? throw new InvalidOperationException($"{nameof(ParentPackage)} not set")).FullPath, Name);
         }
     }
 
-    /// <summary>
-    /// Inner components (source code files)
-    /// </summary>
-    public IDictionary<string, CompNS.Component> Components => _components;
+    public void AddSubpackage(Package package)
+    {
+        GuardRule.Forbid.Null(package, nameof(package));
+        GuardRule.Forbid.Expression((Package pak) => _subpackages.Any(x => x.Key == pak.Name), package, $"{nameof(package)} has duplicate value: {package.Name}", nameof(package));
+
+        _subpackages.Add(package.Name, package);
+    }
+
+    public void AddComponent(CompNS.Component component)
+    {
+        GuardRule.Forbid.Null(component, nameof(component));
+        GuardRule.Forbid.Expression((CompNS.Component comp) => _components.Any(x => x.Key == comp.Name), component, $"{nameof(component)} has duplicate value: {component.Name}", nameof(component));
+
+        _components.Add(component.Name, component);
+    }
 
     public virtual void GeneratePackage()
     {
-        if (!Directory.Exists(_fullPath))
+        if (!Directory.Exists(FullPath))
         {
-            Directory.CreateDirectory(_fullPath);
+            Directory.CreateDirectory(FullPath);
         }
 
         foreach (var component in _components.Values)

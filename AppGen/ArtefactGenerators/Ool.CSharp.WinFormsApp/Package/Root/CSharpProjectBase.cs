@@ -7,9 +7,13 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Packa
 
 public class CSharpProjectBase : CSharpProjectAbstract
 {
+    private const string c_projectName = "base";
+
     public CSharpProjectBase(CSharpSolution solution, Guid projectGuid, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportHiDpi)
-        : base(solution, "base", projectGuid)
+        : base(solution, c_projectName, projectGuid)
     {
+        FullPath = Path.Combine(solution.FullPath, c_projectName);
+
         if (!solution.Generator.ProjectFileInModernSdkStyle)
         {
             PropertiesPackage = new PropertiesPackageBase(this);
@@ -28,9 +32,9 @@ public class CSharpProjectBase : CSharpProjectAbstract
         _components.Add(ProjectFile.Name, ProjectFile);
     }
 
-    new public CSharpSolution ParentPackage => (CSharpSolution)_parentPackage;
+    new public CSharpSolution ParentPackage => (CSharpSolution)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));
 
-    new public PropertiesPackageBase PropertiesPackage { get; private set; }
+    new public PropertiesPackageBase? PropertiesPackage { get; private set; }
 
     public ModelPackage ModelPackage { get; private set; }
 

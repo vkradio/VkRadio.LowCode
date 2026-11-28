@@ -48,13 +48,7 @@ public class CSharpSolution : ProjectPackage
         _supportHiDpi = supportHiDpi;
 
         Generator = cSharpGenerator;
-    }
 
-    /// <summary>
-    /// Initializing after creation for concrete class
-    /// </summary>
-    public override void Init()
-    {
         var projectId = ArtefactGenerationTarget.Id;
         BaseProject = new CSharpProjectBase(this, projectId, _preferNaturalLanguageForComments, _uiLanguage, _supportHiDpi);
         _subpackages.Add(BaseProject.Name, BaseProject);
