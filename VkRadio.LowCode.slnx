@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/AppGen/">
+    <Project Path="AppGen/AppConsole/AppConsole.csproj" />
+    <Project Path="AppGen/Domain/Domain.csproj" />
+  </Folder>
+  <Folder Name="/AppGen/ArtefactGenerators/">
+    <Project Path="AppGen/ArtefactGenerators/Core/Core.csproj" />
+    <Project Path="AppGen/ArtefactGenerators/Ool.Core/Ool.Core.csproj" />
+    <Project Path="AppGen/ArtefactGenerators/Ool.CSharp.Core/Ool.CSharp.Core.csproj" />
+    <Project Path="AppGen/ArtefactGenerators/Ool.CSharp.WinFormsApp/Ool.CSharp.WinFormsApp.csproj" />
+    <Project Path="AppGen/ArtefactGenerators/Sql.Core/Sql.Core.csproj" />
+    <Project Path="AppGen/ArtefactGenerators/Sql.MsSql/Sql.MsSql.csproj" />
+  </Folder>
+  <Folder Name="/Libs/">
+    <Project Path="Libs/Gui.WinForms/Gui.WinForms.csproj" />
+    <Project Path="Libs/Orm.MsSql/Orm.MsSql.csproj" />
+    <Project Path="Libs/Orm/Orm.csproj" />
+    <Project Path="Libs/Utils/Utils.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>
