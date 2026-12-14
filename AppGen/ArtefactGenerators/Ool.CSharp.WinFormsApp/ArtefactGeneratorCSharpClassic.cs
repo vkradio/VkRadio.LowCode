@@ -42,6 +42,8 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
 
     public bool SupportNullableReferenceTypes { get; private set; }
 
+    public bool SupportEfCore { get; private set; }
+
     public override string? Generate()
     {
         // Create model of package of C# source code, based on database schema model.
@@ -143,6 +145,14 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
             }
 
             SupportNullableReferenceTypes = supportNullableRefTypes;
+        }
+
+        var xelSupportEfCore = xelTarget.Element("SupportEfCore");
+
+        if (xelSupportEfCore is not null &&
+            bool.TryParse(xelSupportEfCore.Value, out var supportEfCore))
+        {
+            SupportEfCore = supportEfCore;
         }
     }
 

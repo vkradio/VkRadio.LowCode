@@ -53,6 +53,9 @@ public class CSharpSolution : ProjectPackage
         BaseProject = new CSharpProjectBase(this, projectId, _preferNaturalLanguageForComments, _uiLanguage, _supportHiDpi);
         _subpackages.Add(BaseProject.Name, BaseProject);
 
+        InfrastructureProject = new CSharpProjectInfrastructure(this, Guid.Empty, _preferNaturalLanguageForComments, _uiLanguage);
+        _subpackages.Add(InfrastructureProject.Name, InfrastructureProject);
+
         projectId = SimpleIncrementGuid(projectId);
         ExtensionProject = new CSharpProjectExtension(this, projectId);
         _subpackages.Add(ExtensionProject.Name, ExtensionProject);
@@ -70,6 +73,8 @@ public class CSharpSolution : ProjectPackage
     public Solution MiniSolutionDescriptor { get; private set; }
 
     public CSharpProjectBase BaseProject { get; private set; }
+
+    public CSharpProjectInfrastructure? InfrastructureProject { get; private set; }
 
     public CSharpProjectExtension ExtensionProject { get; private set; }
 

@@ -11,6 +11,12 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
 /// </summary>
 public static class TypeHelper
 {
+    private readonly static string[] c_reservedTypeNames = [
+        "Guid",
+        "DateTime",
+        "Task"
+    ];
+
     public static CSharpTypeBase TypeOrDefault(this CSharpTypeBase? type) => type ?? new CSharpTypeHardCoded("void");
 
     public static string Exclamation(bool supportNullableRefTypes) => supportNullableRefTypes ? "!" : string.Empty;
@@ -93,4 +99,8 @@ public static class TypeHelper
             ? null
             : throw new ArgumentException($"{nameof(propDef)} has no mapping to one of predefined C# types", nameof(propDef))
     };
+
+    public static string ProtectReservedTypes(this string typeName) => c_reservedTypeNames.Any(x => x == typeName)
+        ? $"Entities.{typeName}"
+        : typeName;
 }

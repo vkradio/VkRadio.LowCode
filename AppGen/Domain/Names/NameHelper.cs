@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.Domain.Names.Translit.RU;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.Domain.Names;
 
@@ -81,9 +82,11 @@ public static class NameHelper
 
     public static string NamesToCamelCase(IReadOnlyDictionary<NaturalLanguageEnum, string> names) => NamesToPascalCase(names, false);
 
-    public static string NamesToCamelCasePlural(IReadOnlyDictionary<NaturalLanguageEnum, string> names)
+    public static string Pluralize(this string name)
     {
-        var result = NamesToCamelCase(names);
+        GuardRule.Forbid.Null(name, nameof(name));
+
+        var result = name;
 
         if (result.Length > 1)
         {
@@ -103,6 +106,8 @@ public static class NameHelper
 
         return result;
     }
+
+    public static string NamesToCamelCasePlural(IReadOnlyDictionary<NaturalLanguageEnum, string> names) => NamesToCamelCase(names).Pluralize();
 
     /// <summary>
     /// Are there next non-empty words
