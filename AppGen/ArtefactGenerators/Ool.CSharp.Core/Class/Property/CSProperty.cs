@@ -38,11 +38,12 @@ public class CSProperty : ICSProperty, IPropertyOrField
         string? entityClassName = null,
         ElementVisibilityAbstract? visibility = null,
         bool isStatic = false,
-        CSPropertyGetter? getter = null,
-        CSPropertySetter? setter = null,
+        ICSPropertyGetterOrSetter? getter = null,
+        ICSPropertyGetterOrSetter? setter = null,
         XmlComment? docComment = null,
         string? additionalKeywords = null,
-        CSharpTypeBase? explicitType = null
+        CSharpTypeBase? explicitType = null,
+        string? defaultValue = null
     )
     {
         Name = GuardRule.Forbid.NullOrEmpty(name, nameof(name));
@@ -55,6 +56,12 @@ public class CSProperty : ICSProperty, IPropertyOrField
         DocComment = docComment;
         AdditionalKeywords = additionalKeywords;
         _explicitType = explicitType;
+        DefaultValue = defaultValue;
+
+        if (!SingleLine && !string.IsNullOrEmpty(defaultValue))
+        {
+            throw new ArgumentException($"{nameof(defaultValue)} is allowed only for single line properties", nameof(defaultValue));
+        }
     }
 
     /// <summary>
@@ -108,14 +115,13 @@ public class CSProperty : ICSProperty, IPropertyOrField
         }
     }
 
+    public ICSPropertyGetterOrSetter? Getter { get; protected set; }
 
-    public CSPropertyGetter? Getter { get; protected set; }
+    public void SetGetter(ICSPropertyGetterOrSetter? getter) => Getter = getter;
 
-    public void SetGetter(CSPropertyGetter? getter) => Getter = getter;
+    public ICSPropertyGetterOrSetter? Setter { get; protected set; }
 
-    public CSPropertySetter? Setter { get; protected set; }
-
-    public void SetSetter(CSPropertySetter? setter) => Setter = setter;
+    public void SetSetter(ICSPropertyGetterOrSetter? setter) => Setter = setter;
 
     public XmlComment? DocComment { get; protected set; }
 
@@ -134,8 +140,10 @@ public class CSProperty : ICSProperty, IPropertyOrField
     public string? AdditionalKeywords { get; protected set; }
 
     public bool SingleLine =>
-        (Getter is null || Getter.SingleLineHint) &&
-        (Setter is null || Setter.SingleLineHint);
+        (Getter is null || Getter.SingleLine) &&
+        (Setter is null || Setter.SingleLine);
+
+    public string? DefaultValue { get; protected set; }
 
     public virtual string[] GenerateText()
     {
@@ -148,8 +156,8 @@ public class CSProperty : ICSProperty, IPropertyOrField
 
         var namePart = GenerateNamePart();
 
-        var getterLines = Getter is not null ? Getter.GenerateText() : [string.Empty];
-        var setterLines = Setter is not null ? Setter.GenerateText() : [string.Empty];
+        var getterLines = (Getter is not null ? Getter.GenerateText() : [string.Empty]).ToList();
+        var setterLines = (Setter is not null ? Setter.GenerateText() : [string.Empty]).ToList();
 
         if (SingleLine)
         {
@@ -166,6 +174,11 @@ public class CSProperty : ICSProperty, IPropertyOrField
             }
 
             namePart += " }";
+
+            if (!string.IsNullOrEmpty(DefaultValue))
+            {
+                namePart += $" = {DefaultValue};";
+            }
 
             text.Add(namePart);
         }

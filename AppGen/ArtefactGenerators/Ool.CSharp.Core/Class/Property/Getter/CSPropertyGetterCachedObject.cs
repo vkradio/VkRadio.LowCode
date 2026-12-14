@@ -13,7 +13,7 @@ public class CSPropertyGetterCachedObject : CSPropertyGetter
     {
         var text = new List<string>();
 
-        if (SingleLineHint)
+        if (SingleLine)
         {
             var type = (CSharpReferenceType)Property.Type;
             var notNullableExclamation =

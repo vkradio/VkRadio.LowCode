@@ -2,7 +2,7 @@
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property.Getter;
 
-public class CSPropertyGetter
+public class CSPropertyGetter : ICSPropertyGetterOrSetter
 {
     protected string? _predefinedCode;
 
@@ -14,7 +14,7 @@ public class CSPropertyGetter
     {
         _predefinedCode = predefinedCode;
         Property = property;
-        SingleLineHint = singleLineHint;
+        SingleLine = singleLineHint;
     }
 
     public CSPropertyGetter(CSProperty property, bool singleLineHint)
@@ -29,13 +29,13 @@ public class CSPropertyGetter
 
     public CSProperty Property { get; protected set; }
 
-    public bool SingleLineHint { get; protected set; } = true;
+    public bool SingleLine { get; protected set; } = true;
 
-    public virtual string[] GenerateText()
+    public virtual IEnumerable<string> GenerateText()
     {
         var text = new List<string>();
 
-        if (SingleLineHint)
+        if (SingleLine)
         {
             var line = _predefinedCode is not null
                 ? _predefinedCode
@@ -60,6 +60,6 @@ public class CSPropertyGetter
             text.Add("}");
         }
 
-        return [.. text];
+        return text;
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property.Setter;
 
-public class CSPropertySetter
+public class CSPropertySetter : ICSPropertyGetterOrSetter
 {
     protected bool _useModify = true;
 
@@ -16,7 +16,7 @@ public class CSPropertySetter
     public CSPropertySetter(CSProperty property, bool singleLineHint, bool useModify)
     {
         Property = property;
-        SingleLineHint = singleLineHint;
+        SingleLine = singleLineHint;
         _useModify = useModify;
     }
 
@@ -26,15 +26,15 @@ public class CSPropertySetter
 
     public CSProperty Property { get; set; }
 
-    public bool SingleLineHint { get; set; } = true;
+    public bool SingleLine { get; set; } = true;
 
-    public virtual string[] GenerateText()
+    public virtual IEnumerable<string> GenerateText()
     {
         var text = new List<string>();
 
         var modify = _useModify ? GenerateLineModify() + " " : string.Empty;
 
-        if (SingleLineHint)
+        if (SingleLine)
         {
             var line = $"set {{ {modify}{string.Join(" ", GenerateLinesSetValue())} }}";
             text.Add(line);
@@ -55,6 +55,6 @@ public class CSPropertySetter
             text.Add("}");
         }
 
-        return [.. text];
+        return text;
     }
 }
