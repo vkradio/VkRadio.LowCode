@@ -47,7 +47,13 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
     public override string? Generate()
     {
         // Create model of package of C# source code, based on database schema model.
-        var solution = new CSharpSolution(this, ((ArtefactGeneratorSql)MsSqlTarget.ArtefactGenerator).DBSchemaMetaModel, _preferNaturalLanguageForComments, _uiLanguage, SupportHiDpi);
+        var solution = new CSharpSolution(
+            this,
+            ((ArtefactGeneratorSql)(MsSqlTarget ?? throw new NotImplementedException("Generation of C# without database-first generation is not implemented yet")).ArtefactGenerator).DBSchemaMetaModel,
+            PreferNaturalLanguageForComments,
+            UiLanguage,
+            SupportHiDpi
+        );
 
         // Generate artefacts.
         solution.GeneratePackage();
@@ -156,7 +162,7 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
         }
     }
 
-    public Target MsSqlTarget => Target
+    public Target? MsSqlTarget => Target
         .DependsOn
-        .FirstOrDefault(x => x.Type == ArtefactTypeEnum.MsSql) ?? throw new GeneratorException("No MS SQL target in this target dependencies");
+        .FirstOrDefault(x => x.Type == ArtefactTypeEnum.MsSql);
 }
