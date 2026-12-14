@@ -22,7 +22,7 @@ public class ComponentFromEmbeddedResource : Component
         _namespaceName = GuardRule.Forbid.NullOrEmpty(namespaceName, nameof(namespaceName));
     }
 
-    public override void GenerateComponent()
+    public override void GenerateComponent(IComponentGenerationContext? generationContext)
     {
         if (File.Exists(FullPath))
         {

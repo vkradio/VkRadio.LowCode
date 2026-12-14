@@ -94,5 +94,5 @@ public abstract class Component
         _classes.Add(addClass.Name, addClass);
     }
 
-    public abstract void GenerateComponent();
+    public abstract void GenerateComponent(IComponentGenerationContext? generationContext);
 }

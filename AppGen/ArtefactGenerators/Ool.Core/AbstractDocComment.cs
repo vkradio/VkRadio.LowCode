@@ -1,4 +1,6 @@
-﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+
+namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
 
 /// <summary>
 /// Abstract comment in style of PHPDoc, XMLDoc, etc.
@@ -17,5 +19,5 @@ public abstract class AbstractDocComment
     /// </summary>
     public string Text { get => _text; set => _text = value; }
 
-    public abstract string[] GenerateText();
+    public abstract string[] GenerateText(IComponentGenerationContext? generationContext = null);
 }

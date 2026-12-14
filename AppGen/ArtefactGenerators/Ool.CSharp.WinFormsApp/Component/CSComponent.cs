@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
 using VkRadio.Patterns.Guards;
 using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
@@ -42,7 +43,7 @@ public class CSComponent : CompNS.Component
 
     public void AddUserUsing(string userUsing) => AddUsing(userUsing, false, nameof(userUsing));
 
-    public override void GenerateComponent()
+    public override void GenerateComponent(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
@@ -71,7 +72,7 @@ public class CSComponent : CompNS.Component
 
         foreach (var cls in Classes.Values)
         {
-            text.AddRange(cls.GenerateText());
+            text.AddRange(cls.GenerateText(generationContext));
             text.Add(string.Empty);
         }
 

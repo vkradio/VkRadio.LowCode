@@ -1,4 +1,5 @@
-﻿using VkRadio.Patterns.Guards;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
 
@@ -28,7 +29,7 @@ public abstract class Method
         HintSingleLineBody = hintSingleLine;
     }
 
-    protected abstract string[] GenerateTextConcrete();
+    protected abstract string[] GenerateTextConcrete(IComponentGenerationContext? generationContext);
 
     /// <summary>
     /// Owning class
@@ -72,13 +73,13 @@ public abstract class Method
 
     public virtual string TabChars => "    ";
 
-    public virtual string[] GenerateText()
+    public virtual string[] GenerateText(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
         if (DocComment is not null)
         {
-            var commentStrings = DocComment.GenerateText();
+            var commentStrings = DocComment.GenerateText(generationContext);
 
             for (var i = 0; i < commentStrings.Length; i++)
             {
@@ -88,7 +89,7 @@ public abstract class Method
             text.AddRange(commentStrings);
         }
 
-        text.AddRange(GenerateTextConcrete());
+        text.AddRange(GenerateTextConcrete(generationContext));
 
         return [.. text];
     }

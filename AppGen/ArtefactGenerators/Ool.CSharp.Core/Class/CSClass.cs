@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Constant;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Method;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property;
@@ -33,9 +34,9 @@ public class CSClass : AbstClassNS.Class
 
     public void AddConstant(CSClassConstant constant) => base.AddConstant(constant);
 
-    protected override string[] GenerateClassDocComment()
+    protected override string[] GenerateClassDocComment(IComponentGenerationContext? generationContext)
     {
-        var text = base.GenerateClassDocComment();
+        var text = base.GenerateClassDocComment(generationContext);
         
         for (var i = 0; i < text.Length; i++)
         {
@@ -45,7 +46,7 @@ public class CSClass : AbstClassNS.Class
         return text;
     }
 
-    protected override string[] GenerateClassHeader()
+    protected override string[] GenerateClassHeader(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
@@ -67,7 +68,7 @@ public class CSClass : AbstClassNS.Class
         return [.. text];
     }
 
-    protected override string[] GenerateClassBodyLines()
+    protected override string[] GenerateClassBodyLines(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
@@ -75,14 +76,14 @@ public class CSClass : AbstClassNS.Class
 
         if (EmbeddedClassPredefined != null)
         {
-            textEmbeddedClass.AddRange(EmbeddedClassPredefined.GenerateText());
+            textEmbeddedClass.AddRange(EmbeddedClassPredefined.GenerateText(generationContext));
         }
 
         var textFields = new List<string>();
 
         foreach (var field in _fields.Values)
         {
-            textFields.AddRange(field.GenerateText());
+            textFields.AddRange(field.GenerateText(generationContext));
         }
 
         var textConstructors = new List<string>();
@@ -106,28 +107,28 @@ public class CSClass : AbstClassNS.Class
 
         foreach (var ctor in _constructors.Values)
         {
-            textConstructors.AddRange(ctor.GenerateText());
+            textConstructors.AddRange(ctor.GenerateText(generationContext));
         }
 
         var textMethods = new List<string>();
 
         foreach (var method in _methods.Values)
         {
-            textMethods.AddRange(method.GenerateText());
+            textMethods.AddRange(method.GenerateText(generationContext));
         }
 
         var textConstants = new List<string>();
 
         foreach (var constant in Constants.Values)
         {
-            textConstants.AddRange(constant.GenerateText());
+            textConstants.AddRange(constant.GenerateText(generationContext));
         }
 
         var textProperties = new List<string>();
 
         foreach (var prop in _properties.Values)
         {
-            textProperties.AddRange(prop.GenerateText());
+            textProperties.AddRange(prop.GenerateText(generationContext));
         }
 
         if (textEmbeddedClass.Count != 0)
@@ -196,7 +197,7 @@ public class CSClass : AbstClassNS.Class
         return [.. text];
     }
 
-    protected override string[] GenerateClassFooter() => [CSharpHelper.C_TAB + "};"];
+    protected override string[] GenerateClassFooter(IComponentGenerationContext? generationContext) => [CSharpHelper.C_TAB + "};"];
 
     /// <summary>
     /// Embedded class for fast extraction of a predefined data object

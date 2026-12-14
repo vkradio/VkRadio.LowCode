@@ -28,7 +28,7 @@ public class ComponentWPredefinedCode : Component
 
     public void AppendPredefinedCode(IEnumerable<string>? codeLines) => _predefinedCode.AddRange(codeLines ?? Enumerable.Empty<string>());
 
-    public override void GenerateComponent()
+    public override void GenerateComponent(IComponentGenerationContext? generationContext)
     {
         if (!(DoNotOverwriteIfAlreadyExists && File.Exists(FullPath)))
         {

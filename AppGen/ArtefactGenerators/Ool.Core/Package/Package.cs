@@ -1,4 +1,5 @@
-﻿using VkRadio.Patterns.Guards;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+using VkRadio.Patterns.Guards;
 using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
@@ -55,6 +56,8 @@ public abstract class Package
         }
     }
 
+    public virtual IComponentGenerationContext? ComponentGenerationContext { get; protected set; }
+
     public void AddSubpackage(Package package)
     {
         GuardRule.Forbid.Null(package, nameof(package));
@@ -80,7 +83,7 @@ public abstract class Package
 
         foreach (var component in _components.Values)
         {
-            component.GenerateComponent();
+            component.GenerateComponent(ComponentGenerationContext);
         }
 
         foreach (var subpackage in _subpackages.Values)

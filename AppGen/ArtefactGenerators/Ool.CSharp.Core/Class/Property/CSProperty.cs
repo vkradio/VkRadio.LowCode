@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property.Getter;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property.Setter;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
@@ -145,13 +146,13 @@ public class CSProperty : ICSProperty, IPropertyOrField
 
     public string? DefaultValue { get; protected set; }
 
-    public virtual string[] GenerateText()
+    public virtual string[] GenerateText(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
         if (DocComment is not null)
         {
-            text.AddRange(DocComment.GenerateText());
+            text.AddRange(DocComment.GenerateText(generationContext));
         }
 
         var namePart = GenerateNamePart();

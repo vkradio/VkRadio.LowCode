@@ -1,4 +1,5 @@
-﻿using VkRadio.Patterns.Guards;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property;
 
@@ -20,13 +21,13 @@ public class CSPropertyPredefined : ICSProperty
 
     public string PredefinedValue { get; private set; }
 
-    public string[] GenerateText()
+    public string[] GenerateText(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
         if (DocComment is not null)
         {
-            text.AddRange(DocComment.GenerateText());
+            text.AddRange(DocComment.GenerateText(generationContext));
         }
 
         text.Add(PredefinedValue);

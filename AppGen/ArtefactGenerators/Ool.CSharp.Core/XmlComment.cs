@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.Domain.Names;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
@@ -18,7 +19,7 @@ public class XmlComment : AbstractDocComment
     }
 
     // TODO: Extend XmlDoc for an ability to comment params and return values
-    public override string[] GenerateText()
+    public override string[] GenerateText(IComponentGenerationContext? generationContext = null)
     {
         var encodedText = NameHelper.EncodeXmlText(_text ?? string.Empty);
 

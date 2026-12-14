@@ -1,5 +1,6 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
 using VkRadio.Patterns.Guards;
 
@@ -20,7 +21,7 @@ public class CSClassConstant : ClassConstant
 
     public bool TrueConst { get; private set; }
 
-    protected override string GenerateTextConcrete()
+    protected override string GenerateTextConcrete(IComponentGenerationContext? generationContext)
     {
         return string.Format(
             "{0}{1}{2} {3} {4}{5};",

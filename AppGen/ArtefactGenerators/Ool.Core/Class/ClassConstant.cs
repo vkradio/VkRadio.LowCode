@@ -1,4 +1,5 @@
-﻿using VkRadio.Patterns.Guards;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
 
@@ -12,7 +13,7 @@ public abstract class ClassConstant
         Visibility = visibility ?? ElementVisibilityClassic.Protected;
     }
 
-    protected abstract string GenerateTextConcrete();
+    protected abstract string GenerateTextConcrete(IComponentGenerationContext? generationContext);
 
     public string Name { get; protected set; }
 
@@ -22,13 +23,13 @@ public abstract class ClassConstant
 
     public ElementVisibilityAbstract Visibility { get; protected set; }
 
-    public virtual string[] GenerateText()
+    public virtual string[] GenerateText(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
         if (DocComment is not null)
         {
-            var commentStrings = DocComment.GenerateText();
+            var commentStrings = DocComment.GenerateText(generationContext);
 
             for (var i = 0; i < commentStrings.Length; i++)
             {
@@ -38,7 +39,7 @@ public abstract class ClassConstant
             text.AddRange(commentStrings);
         }
 
-        text.Add(GenerateTextConcrete());
+        text.Add(GenerateTextConcrete(generationContext));
 
         return [.. text];
     }

@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Method;
 
@@ -29,7 +30,7 @@ public class CSConstructor : CSMethod
         BaseText = baseText;
     }
 
-    protected override string GenerateMethodNameString()
+    protected override string GenerateMethodNameString(IComponentGenerationContext? generationContext)
     {
         var methodParams = GenerateMethodParamsString();
 
@@ -67,9 +68,9 @@ public class CSConstructor : CSMethod
         return methodNameString;
     }
 
-    protected override string[] GenerateTextConcrete()
+    protected override string[] GenerateTextConcrete(IComponentGenerationContext? generationContext)
     {
-        var classBodyText = base.GenerateTextConcrete();
+        var classBodyText = base.GenerateTextConcrete(generationContext);
 
         if (IsStatic && Class.Constants.Values.Any(x => !x.TrueConst))
         {

@@ -1,4 +1,5 @@
-﻿using VkRadio.Patterns.Guards;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
 
@@ -14,7 +15,7 @@ public abstract class ClassField
     protected string _name;
     protected bool _isStatic;
 
-    protected abstract string GenerateTextConcrete();
+    protected abstract string GenerateTextConcrete(IComponentGenerationContext? generationContext);
 
     protected ClassField(
         string name,
@@ -65,13 +66,13 @@ public abstract class ClassField
 
     public virtual string TabChars => "    ";
 
-    public virtual string[] GenerateText()
+    public virtual string[] GenerateText(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
         if (_docComment is not null)
         {
-            var commentStrings = _docComment.GenerateText();
+            var commentStrings = _docComment.GenerateText(generationContext);
 
             for (var i = 0; i < commentStrings.Length; i++)
             {
@@ -81,7 +82,7 @@ public abstract class ClassField
             text.AddRange(commentStrings);
         }
 
-        text.Add(GenerateTextConcrete());
+        text.Add(GenerateTextConcrete(generationContext));
 
         return [.. text];
     }

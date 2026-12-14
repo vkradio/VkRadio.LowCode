@@ -1,5 +1,6 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
 using VkRadio.Patterns.Guards;
 
@@ -52,7 +53,7 @@ public class CSClassField : ClassField, IPropertyOrField
 
     public new XmlComment? DocComment { get => (XmlComment?)_docComment; set => _docComment = value; }
 
-    protected override string GenerateTextConcrete()
+    protected override string GenerateTextConcrete(IComponentGenerationContext? generationContext)
     {
         var addKeywords = string.Empty;
 

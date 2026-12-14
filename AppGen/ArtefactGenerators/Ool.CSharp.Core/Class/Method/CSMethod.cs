@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
 using AbstClassNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
 
@@ -40,7 +41,7 @@ public class CSMethod : AbstClassNS.Method
         .Cast<CSParameter>()
         .Select(x => x.ToString()));
 
-    protected virtual string GenerateMethodNameString()
+    protected virtual string GenerateMethodNameString(IComponentGenerationContext? generationContext)
     {
         var methodParams = GenerateMethodParamsString();
 
@@ -75,11 +76,11 @@ public class CSMethod : AbstClassNS.Method
 
     public override string TabChars => CSharpHelper.C_TAB;
 
-    protected override string[] GenerateTextConcrete()
+    protected override string[] GenerateTextConcrete(IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
-        var methodNameString = GenerateMethodNameString();
+        var methodNameString = GenerateMethodNameString(generationContext);
         
         if (!HintSingleLineBody)
         {

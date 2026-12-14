@@ -1,4 +1,5 @@
-﻿using VkRadio.Patterns.Guards;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+using VkRadio.Patterns.Guards;
 using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
@@ -12,13 +13,13 @@ public abstract class Class
     protected Dictionary<string, ClassField> _fields = [];
     protected Dictionary<string, ClassConstant> _constants = [];
 
-    protected virtual string[] GenerateClassDocComment() => DocComment?.GenerateText() ?? [];
+    protected virtual string[] GenerateClassDocComment(IComponentGenerationContext? generationContext) => DocComment?.GenerateText(generationContext) ?? [];
 
-    protected abstract string[] GenerateClassHeader();
+    protected abstract string[] GenerateClassHeader(IComponentGenerationContext? generationContext);
 
-    protected abstract string[] GenerateClassBodyLines();
+    protected abstract string[] GenerateClassBodyLines(IComponentGenerationContext? generationContext);
 
-    protected abstract string[] GenerateClassFooter();
+    protected abstract string[] GenerateClassFooter(IComponentGenerationContext? generationContext);
 
     public Class(string name, CompNS.Component component, AbstractDocComment? docComment = null, string? inheritsFrom = null)
     {
@@ -27,8 +28,6 @@ public abstract class Class
         DocComment = docComment;
         InheritsFrom = inheritsFrom;
     }
-
-
 
     /// <summary>
     /// DocComment
@@ -80,10 +79,10 @@ public abstract class Class
 
     public void AddConstant(ClassConstant constant) => _constants.Add(GuardRule.Forbid.Null(constant, nameof(constant)).Name, constant);
 
-    public virtual string[] GenerateText() => [
-        .. GenerateClassDocComment(),
-        .. GenerateClassHeader(),
-        .. GenerateClassBodyLines(),
-        .. GenerateClassFooter()
+    public virtual string[] GenerateText(IComponentGenerationContext? generationContext) => [
+        .. GenerateClassDocComment(generationContext),
+        .. GenerateClassHeader(generationContext),
+        .. GenerateClassBodyLines(generationContext),
+        .. GenerateClassFooter(generationContext)
     ];
 }
