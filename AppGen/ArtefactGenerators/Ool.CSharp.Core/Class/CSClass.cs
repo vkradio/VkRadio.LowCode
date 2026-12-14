@@ -14,6 +14,25 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
 /// </summary>
 public class CSClass : AbstClassNS.Class
 {
+    private readonly List<(string Region, List<object> Items)> _regions = [];
+
+    private int _regionIndex = 0;
+
+    private bool BelongsToRegion(string region, object classPart)
+    {
+        if (!_regions.Any())
+        {
+            return true;
+        }
+        else
+        {
+            return _regions
+                .First(x => x.Region == region)
+                .Items
+                .Any(x => x == classPart);
+        }
+    }
+
     protected Dictionary<string, ICSProperty> _properties = [];
     protected Dictionary<string, CSConstructor> _constructors = [];
 
@@ -78,7 +97,7 @@ public class CSClass : AbstClassNS.Class
         return [.. text];
     }
 
-    protected override string[] GenerateClassBodyLines(IComponentGenerationContext? generationContext)
+    private string[] GenerateClassBodyLinesForRegion(string regionName, IComponentGenerationContext? generationContext)
     {
         var text = new List<string>();
 
@@ -91,17 +110,19 @@ public class CSClass : AbstClassNS.Class
 
         var textFields = new List<string>();
 
-        foreach (var field in _fields.Values)
+        foreach (var field in _fields.Values.Where(x => BelongsToRegion(regionName, x)))
         {
             textFields.AddRange(field.GenerateText(generationContext));
         }
 
         var textConstructors = new List<string>();
 
+        CSConstructor? staticInitCtor = null;
+
         if (Constructors.Values.Count(x => x.IsStatic) == 0 &&
             Constants.Values.Count(x => !x.TrueConst) != 0)
         {
-            var staticInitCtor = new CSConstructor(
+            staticInitCtor = new CSConstructor(
                 this,
                 null,
                 ElementVisibilityClassic.Private,
@@ -113,30 +134,35 @@ public class CSClass : AbstClassNS.Class
             );
 
             AddConstructor(CSharpHelper.GenerateMethodKey(staticInitCtor), staticInitCtor);
+
+            if (_regions.Any())
+            {
+                AddRegionWithClassParts(PredefinedEmptyRegionName, [staticInitCtor]);
+            }
         }
 
-        foreach (var ctor in _constructors.Values)
+        foreach (var ctor in _constructors.Values.Where(x => BelongsToRegion(regionName, x)))
         {
             textConstructors.AddRange(ctor.GenerateText(generationContext));
         }
 
         var textMethods = new List<string>();
 
-        foreach (var method in _methods.Values)
+        foreach (var method in _methods.Values.Where(x => BelongsToRegion(regionName, x)))
         {
             textMethods.AddRange(method.GenerateText(generationContext));
         }
 
         var textConstants = new List<string>();
 
-        foreach (var constant in Constants.Values)
+        foreach (var constant in Constants.Values.Where(x => BelongsToRegion(regionName, x)))
         {
             textConstants.AddRange(constant.GenerateText(generationContext));
         }
 
         var textProperties = new List<string>();
 
-        foreach (var prop in _properties.Values)
+        foreach (var prop in _properties.Values.Where(x => BelongsToRegion(regionName, x)))
         {
             textProperties.AddRange(prop.GenerateText(generationContext));
         }
@@ -196,6 +222,40 @@ public class CSClass : AbstClassNS.Class
             text.AddRange(textProperties);
         }
 
+        return [.. text];
+    }
+
+    protected override string[] GenerateClassBodyLines(IComponentGenerationContext? generationContext)
+    {
+        var regions = _regions is { Count: > 0 }
+            ? _regions.Select(x => x.Region)
+            : [string.Empty];
+
+        var text = new List<string>();
+
+        foreach (var region in regions)
+        {
+            if (!string.IsNullOrEmpty(region) && !region.StartsWith(C_EMPTY_REGION_NAME))
+            {
+                text.Add($"#region {region}");
+            }
+
+            text.AddRange(GenerateClassBodyLinesForRegion(region, generationContext));
+
+            if (!string.IsNullOrEmpty(region) && !region.StartsWith(C_EMPTY_REGION_NAME))
+            {
+                text.Add("#endregion");
+            }
+
+            text.Add(string.Empty);
+        }
+
+        // Remove the last empty line
+        if (text.Count > 0 && text[text.Count - 1] == string.Empty)
+        {
+            text.RemoveAt(text.Count - 1);
+        }
+
         var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
 
         if (!fileScopedNamespace)
@@ -220,6 +280,10 @@ public class CSClass : AbstClassNS.Class
             ? ["}"]
             : [CSharpHelper.C_TAB + "};"];
     }
+
+    public const string C_EMPTY_REGION_NAME = "EMPTY";
+
+    public string PredefinedEmptyRegionName => $"{C_EMPTY_REGION_NAME}_Predefined";
 
     /// <summary>
     /// Embedded class for fast extraction of a predefined data object
@@ -249,4 +313,15 @@ public class CSClass : AbstClassNS.Class
         GuardRule.Forbid.NullOrEmpty(name, nameof(name)),
         GuardRule.Forbid.Null(constructor, nameof(constructor))
     );
+
+    public void AddRegionWithClassParts(string? region, List<object> classParts)
+    {
+        var emptyRegion = string.IsNullOrEmpty(region);
+
+        var regionName = emptyRegion
+            ? $"{C_EMPTY_REGION_NAME}{(_regionIndex++)}"
+            : region!;
+
+        _regions.Add((regionName, classParts));
+    }
 }

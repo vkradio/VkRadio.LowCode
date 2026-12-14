@@ -81,7 +81,7 @@ public class FieldPropertyHelper
                 properties.Add(propertyForId);
             }
             #endregion
-            else if (propDef.FunctionalType is PFTTablePart || propDef.FunctionalType is PFTBackReferencedTable)
+            else if (propDef.FunctionalType is IPFTTable)
             #region 1.3. Fields for collections (no tables)
             {
                 var propertyForFilter = new CSPropertyTableFilter(propDef, preferNaturalLanguageForComments);
