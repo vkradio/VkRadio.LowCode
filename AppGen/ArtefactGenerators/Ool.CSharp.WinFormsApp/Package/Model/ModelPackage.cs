@@ -1,16 +1,16 @@
-﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Root;
 using VkRadio.LowCode.AppGen.Domain.Names;
-using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Model;
 
-public class ModelPackage : PackNS.Package
+public class ModelPackage : CSharpCodePackage
 {
     private const string c_packageName = "Model";
 
     public ModelPackage(CSharpProjectBase parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage)
-        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
+        : base(parentPackage.RootNamespace, parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         var generator = (ArtefactGeneratorCSharpClassic)parentPackage.ParentPackage.ArtefactGenerationTarget.ArtefactGenerator;
 
@@ -22,7 +22,7 @@ public class ModelPackage : PackNS.Package
             StorageSingleFile = new StorageSingleFile(this, preferNaturalLanguageForComments, parentPackage.ParentPackage.Generator.SupportNullableReferenceTypes);
             _components.Add(StorageSingleFile.Name, StorageSingleFile);
 
-            StoragePackage.CreateStorageRegistryComponent(parentPackage.ParentPackage.DomainModel, this, StorageSingleFile.Namespace, preferNaturalLanguageForComments);
+            StoragePackage.CreateStorageRegistryComponent(parentPackage.ParentPackage.DomainModel, this, preferNaturalLanguageForComments);
         }
         else
         {

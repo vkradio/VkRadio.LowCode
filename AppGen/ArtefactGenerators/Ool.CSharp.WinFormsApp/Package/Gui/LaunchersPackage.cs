@@ -5,11 +5,10 @@ using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Method;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 using VkRadio.LowCode.AppGen.Domain.Names;
-using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Gui;
 
-public class LaunchersPackage : PackNS.Package
+public class LaunchersPackage : CSharpCodePackage
 {
     private const string c_packageName = "Launchers";
 
@@ -27,7 +26,7 @@ public class LaunchersPackage : PackNS.Package
             var typeName = CSharpHelper.GenerateEntityClassName(entDef);
             var uilName = "Uil" + typeName;
 
-            var component = new CSComponentWMainClass(this, $"{uilName}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Gui.Launchers")
+            var component = new CSComponentWMainClass(this, $"{uilName}.cs")
             {
                 EntityDefinition = entDef,
             };

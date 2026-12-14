@@ -8,11 +8,10 @@ using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Sql.Core;
 using VkRadio.LowCode.AppGen.Domain.Names;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition.ConcreteFunctionalTypes;
-using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Gui;
 
-public class ListsPackage : PackNS.Package
+public class ListsPackage : CSharpCodePackage
 {
     enum ContentAlignment
     {
@@ -41,7 +40,7 @@ public class ListsPackage : PackNS.Package
 
             #region Main comonent of a card
             #region Initialize
-            var component = new CSComponentWMainClass(this, $"{formName}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Gui.Lists")
+            var component = new CSComponentWMainClass(this, $"{formName}.cs")
             {
                 EntityDefinition = entityDef
             };

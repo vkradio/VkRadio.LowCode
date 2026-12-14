@@ -6,7 +6,7 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 public class StorageSingleFile : CSComponentWMainClass
 {
     public StorageSingleFile(ModelPackage package, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
-        : base(package, "Storages.cs", $"{package.ParentPackage.RootNamespace}.Model.Storage")
+        : base(package, "Storages.cs")
     {
         _systemUsings.Add("System");
         _systemUsings.Add("System.Collections.Generic");

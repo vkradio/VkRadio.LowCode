@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
 using VkRadio.Patterns.Guards;
 using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
@@ -15,16 +16,26 @@ public class CSComponent : CompNS.Component
         (toSystem ? _systemUsings : _userUsings).Add(usingName);
     }
 
-    protected readonly List<string> _systemUsings = [];
+    protected readonly List<string> _systemUsings;
 
-    protected readonly List<string> _userUsings = [];
+    protected readonly List<string> _userUsings;
 
-    public CSComponent(PackNS.Package package, string name, string namespaceName, List<string>? systemUsings = null, List<string>? userUsings = null)
+    protected CSComponent(PackNS.Package package, string namespaceName, string name, List<string>? systemUsings, List<string>? userUsings)
         : base(package, name)
     {
-        Namespace = GuardRule.Forbid.NullOrEmpty(namespaceName, nameof(namespaceName));
-        _systemUsings = systemUsings ?? new List<string>();
-        _userUsings = userUsings ?? new List<string>();
+        Namespace = GuardRule.Forbid.NullOrWhiteSpace(namespaceName, nameof(namespaceName));
+        _systemUsings = systemUsings ?? [];
+        _userUsings = userUsings ?? [];
+    }
+
+    public CSComponent(CSharpCodePackage package, string name, List<string>? systemUsings = null, List<string>? userUsings = null)
+        : this(package, package.Namespace, name, systemUsings, userUsings)
+    {
+    }
+
+    public CSComponent(string rootNamespace, PackNS.Package package, string name, List<string>? systemUsings = null, List<string>? userUsings = null)
+        : this(package, rootNamespace, name, systemUsings, userUsings)
+    {
     }
 
     public void AddSystemUsing(string systemUsing) => AddUsing(systemUsing, true, nameof(systemUsing));

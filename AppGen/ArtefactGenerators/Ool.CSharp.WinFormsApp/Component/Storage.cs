@@ -506,7 +506,7 @@ public class Storage : CSComponentWMainClass
     }
 
     public Storage(StoragePackage parentPackage, EntityDefinition entityDefinition, string rootNamespace, DBSchemaDomainModel dbModel, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
-        : base(parentPackage, $"{GetStorageClassName(entityDefinition)}.cs", $"{rootNamespace}.Model.Storage")
+        : base(parentPackage, $"{GetStorageClassName(entityDefinition)}.cs")
     {
         EntityDefinition = entityDefinition;
 

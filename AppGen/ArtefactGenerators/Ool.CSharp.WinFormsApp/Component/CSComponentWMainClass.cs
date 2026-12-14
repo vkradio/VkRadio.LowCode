@@ -1,4 +1,5 @@
-﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
 using VkRadio.Patterns.Guards;
 using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
@@ -8,9 +9,15 @@ public class CSComponentWMainClass : CSComponent
 {
     private CSClass? _mainClass;
 
-    public CSComponentWMainClass(PackNS.Package package, string name, string namespaceName)
-        : base(package, name, namespaceName)
+    public CSComponentWMainClass(CSharpCodePackage package, string name)
+        : base(package, name)
     {
+    }
+
+    public CSComponentWMainClass(string rootNamespace, PackNS.Package package, string name)
+        : base(rootNamespace, package, name)
+    {
+
     }
 
     public CSClass MainClass => _mainClass ?? throw new InvalidOperationException($"Main class for component {Name} not set");

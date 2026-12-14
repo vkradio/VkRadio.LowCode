@@ -10,21 +10,20 @@ using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 using VkRadio.LowCode.AppGen.Domain;
 using VkRadio.LowCode.AppGen.Domain.Names;
-using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 // Implementing Singleton in a multithreaded environment:
 // http://msdn.microsoft.com/en-us/library/ff650316.aspx
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Model;
 
-public class StoragePackage: PackNS.Package
+public class StoragePackage : CSharpCodePackage
 {
     private const string c_packageName = "Storage";
 
     // TODO: Unify this method with contructor (below) because there are lots of duplicated logic
-    public static CSComponentWMainClass CreateStorageRegistryComponent(DomainModel domainModel, PackNS.Package package, string namespaceName, NaturalLanguageEnum preferNaturalLanguageForComments)
+    public static CSComponentWMainClass CreateStorageRegistryComponent(DomainModel domainModel, CSharpCodePackage package, NaturalLanguageEnum preferNaturalLanguageForComments)
     {
-        var storageRegistryComponent = new CSComponentWMainClass(package, "StorageRegistry.cs", namespaceName);
+        var storageRegistryComponent = new CSComponentWMainClass(package, "StorageRegistry.cs");
         package.AddComponent(storageRegistryComponent);
 
         var clsStorageRegistry = new CSClass(
@@ -170,8 +169,6 @@ public class StoragePackage: PackNS.Package
         var domainModel = ParentPackage.ParentPackage.ParentPackage.DomainModel;
         var dbModel = ParentPackage.ParentPackage.ParentPackage.DbSchemaModel;
 
-        var storageNamespace = string.Format("{0}.Model.Storage", ParentPackage.ParentPackage.RootNamespace);
-
         // For each definition of data object type create a component with a corresponding class
         var entDefs = domainModel.AllEntityDefinitions.Values;
 
@@ -182,7 +179,7 @@ public class StoragePackage: PackNS.Package
         }
 
         #region Create a component StorageRegistry.cs.
-        var storageRegistryComponent = new CSComponentWMainClass(this, "StorageRegistry.cs", storageNamespace);
+        var storageRegistryComponent = new CSComponentWMainClass(this, "StorageRegistry.cs");
         _components.Add(storageRegistryComponent.Namespace, storageRegistryComponent);
 
         var clsStorageRegistry = new CSClass(

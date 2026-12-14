@@ -9,13 +9,11 @@ using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property.S
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Type;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Root;
-using VkRadio.LowCode.AppGen.Domain;
 using VkRadio.LowCode.AppGen.Domain.Names;
-using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Gui;
 
-public class GuiPackage : PackNS.Package
+public class GuiPackage : CSharpCodePackage
 {
     public const string c_packageName = "Gui";
 
@@ -24,7 +22,7 @@ public class GuiPackage : PackNS.Package
     ListsPackage _listsPackage;
 
     public GuiPackage(CSharpProjectBase parentPackage, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportHiDpi)
-        : base(parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
+        : base(parentPackage.RootNamespace, parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
         _elementsPackage = new ElementsPackage(this, preferNaturalLanguageForComments, uiLanguage, parentPackage.ParentPackage.Generator.SupportNullableReferenceTypes);
         _subpackages.Add(_elementsPackage.Name, _elementsPackage);
@@ -36,7 +34,7 @@ public class GuiPackage : PackNS.Package
         _subpackages.Add(_listsPackage.Name, _listsPackage);
 
         #region UiRegistry.cs component
-        var uiRegistryComp = new CSComponentWMainClass(this, "UiRegistry.cs", $"{ParentPackage.RootNamespace}.Gui");
+        var uiRegistryComp = new CSComponentWMainClass(ParentPackage.RootNamespace, this, "UiRegistry.cs");
         var userUsings = new string[] { "VkRadio.LowCode.Libs.Gui.WinForms", string.Format("{0}.Gui.Launchers", ParentPackage.RootNamespace) }.OrderBy(x => x);
 
         foreach (var uu in userUsings)

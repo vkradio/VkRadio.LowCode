@@ -9,11 +9,10 @@ using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component
 using VkRadio.LowCode.AppGen.Domain;
 using VkRadio.LowCode.AppGen.Domain.Names;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition.ConcreteFunctionalTypes;
-using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Gui;
 
-public class ElementsPackage : PackNS.Package
+public class ElementsPackage : CSharpCodePackage
 {
     private const string c_packageName = "Elements";
 
@@ -624,7 +623,7 @@ public class ElementsPackage : PackNS.Package
             var formName = "DOP" + name;
 
             #region Main component of a card
-            var panComponent = new CSComponentWMainClass(this, $"{formName}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Gui.Elements")
+            var panComponent = new CSComponentWMainClass(this, $"{formName}.cs")
             {
                 EntityDefinition = entityDef
             };

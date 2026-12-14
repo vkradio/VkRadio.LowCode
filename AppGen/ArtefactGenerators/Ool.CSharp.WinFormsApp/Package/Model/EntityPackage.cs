@@ -14,11 +14,10 @@ using VkRadio.LowCode.AppGen.Domain.Names;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition.ConcreteFunctionalTypes;
 using VkRadio.LowCode.AppGen.Domain.PropertyDefinition.SystemFunctionalTypes;
-using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Model;
 
-public class EntityPackage : PackNS.Package
+public class EntityPackage : CSharpCodePackage
 {
     private const string c_packageName = "DOT";
 
@@ -964,7 +963,7 @@ public class EntityPackage : PackNS.Package
         {
             var name = CSharpHelper.GenerateEntityClassName(entityDef);
 
-            var modelComponent = new CSComponentWMainClass(this, $"{name}.cs", $"{ParentPackage.ParentPackage.RootNamespace}.Model.DOT")
+            var modelComponent = new CSComponentWMainClass(this, $"{name}.cs")
             {
                 EntityDefinition = entityDef
             };

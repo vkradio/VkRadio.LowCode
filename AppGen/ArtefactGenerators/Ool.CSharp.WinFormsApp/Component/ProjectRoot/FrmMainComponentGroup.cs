@@ -11,7 +11,7 @@ public class FrmMainComponentGroup
 
     public FrmMainComponentGroup(CSharpProjectExtension package, NaturalLanguageEnum preferNaturalLanguageForComments)
     {
-        _mainComponent = new CSComponentWMainClass(package, "FRM_Main.cs", package.RootNamespace);
+        _mainComponent = new CSComponentWMainClass(package.RootNamespace, package, "FRM_Main.cs");
 
         package.AddComponent(_mainComponent);
 
