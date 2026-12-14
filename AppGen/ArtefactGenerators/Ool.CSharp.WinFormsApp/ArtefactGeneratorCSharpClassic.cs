@@ -16,14 +16,10 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
 {
     private readonly Version c_defaultDotNetVersion = new Version("4.8");
 
-    private readonly NaturalLanguageEnum _uiLanguage;
-
-    private NaturalLanguageEnum _preferNaturalLanguageForComments = NaturalLanguageEnum.En;
-
     public ArtefactGeneratorCSharpClassic(ArtefactTypeEnum type, DomainModel domainModel, Target target, NaturalLanguageEnum uiLanguage)
         : base(type, domainModel, target)
     {
-        _uiLanguage = uiLanguage;
+        UiLanguage = uiLanguage;
     }
 
     public Version DotNetVersion { get; private set; } = default!;
@@ -41,6 +37,10 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
     public bool ProjectFileInModernSdkStyle { get; private set; } = true;
 
     public bool SupportNullableReferenceTypes { get; private set; }
+
+    public NaturalLanguageEnum UiLanguage { get; private set; }
+
+    public NaturalLanguageEnum PreferNaturalLanguageForComments { get; private set; } = NaturalLanguageEnum.En;
 
     public bool SupportEfCore { get; private set; }
 
@@ -122,7 +122,7 @@ public class ArtefactGeneratorCSharpClassic : ArtefactGenerator
         if (xelCommentLanguage is not null &&
             Enum.TryParse<NaturalLanguageEnum>(xelCommentLanguage.Value ?? string.Empty, true, out var parsedLang))
         {
-            _preferNaturalLanguageForComments = parsedLang;
+            PreferNaturalLanguageForComments = parsedLang;
         }
 
         var xelPutSimilarArtefactsToSingleFile = xelTarget.Element("PutSimilarArtefactsToSingleFile");
