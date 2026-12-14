@@ -56,7 +56,7 @@ public abstract class Package
         }
     }
 
-    public virtual IComponentGenerationContext? ComponentGenerationContext { get; protected set; }
+    public IComponentGenerationContext? ComponentGenerationContext { get; protected set; }
 
     public void AddSubpackage(Package package)
     {

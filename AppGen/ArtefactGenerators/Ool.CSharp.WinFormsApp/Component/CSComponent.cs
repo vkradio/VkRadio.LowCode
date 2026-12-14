@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
 using VkRadio.Patterns.Guards;
 using CompNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
 using PackNS = VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Package;
@@ -67,8 +68,10 @@ public class CSComponent : CompNS.Component
             text.Add(string.Empty);
         }
 
-        text.Add("namespace " + Namespace);
-        text.Add("{");
+        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+
+        text.Add($"namespace {Namespace}{(fileScopedNamespace ? ";" : string.Empty)}");
+        text.Add(fileScopedNamespace ? string.Empty : "{");
 
         foreach (var cls in Classes.Values)
         {
@@ -81,7 +84,12 @@ public class CSComponent : CompNS.Component
             text.RemoveAt(text.Count - 1);
         }
 
-        text.Add("}");
+        if (!fileScopedNamespace)
+        {
+            text.Add("}");
+        }
+
+        text.Add(string.Empty);
 
         using var sw = new StreamWriter(FullPath, false, new UTF8Encoding(true));
 

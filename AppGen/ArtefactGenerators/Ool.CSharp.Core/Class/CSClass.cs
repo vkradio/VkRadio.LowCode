@@ -37,10 +37,15 @@ public class CSClass : AbstClassNS.Class
     protected override string[] GenerateClassDocComment(IComponentGenerationContext? generationContext)
     {
         var text = base.GenerateClassDocComment(generationContext);
-        
-        for (var i = 0; i < text.Length; i++)
+
+        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+
+        if (!fileScopedNamespace)
         {
-            text[i] = CSharpHelper.C_TAB + text[i];
+            for (var i = 0; i < text.Length; i++)
+            {
+                text[i] = CSharpHelper.C_TAB + text[i];
+            }
         }
 
         return text;
@@ -60,9 +65,14 @@ public class CSClass : AbstClassNS.Class
         text.Add(classNameString);
         text.Add("{");
 
-        for (var i = 0; i < text.Count; i++)
+        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+
+        if (!fileScopedNamespace)
         {
-            text[i] = CSharpHelper.C_TAB + text[i];
+            for (var i = 0; i < text.Count; i++)
+            {
+                text[i] = CSharpHelper.C_TAB + text[i];
+            }
         }
 
         return [.. text];
@@ -186,18 +196,30 @@ public class CSClass : AbstClassNS.Class
             text.AddRange(textProperties);
         }
 
-        for (var i = 0; i < text.Count; i++)
+        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+
+        if (!fileScopedNamespace)
         {
-            if (!string.IsNullOrWhiteSpace(text[i]))
+            for (var i = 0; i < text.Count; i++)
             {
-                text[i] = CSharpHelper.C_TAB + text[i];
+                if (!string.IsNullOrWhiteSpace(text[i]))
+                {
+                    text[i] = CSharpHelper.C_TAB + text[i];
+                }
             }
         }
 
         return [.. text];
     }
 
-    protected override string[] GenerateClassFooter(IComponentGenerationContext? generationContext) => [CSharpHelper.C_TAB + "};"];
+    protected override string[] GenerateClassFooter(IComponentGenerationContext? generationContext)
+    {
+        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+
+        return fileScopedNamespace
+            ? ["}"]
+            : [CSharpHelper.C_TAB + "};"];
+    }
 
     /// <summary>
     /// Embedded class for fast extraction of a predefined data object
