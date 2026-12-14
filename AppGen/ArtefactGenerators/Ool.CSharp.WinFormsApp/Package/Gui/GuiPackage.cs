@@ -61,7 +61,7 @@ public class GuiPackage : CSharpCodePackage
             var thisEntityDef = mm
                 .AllEntityDefinitions
                 .Values
-                .Where(x => CSharpHelper.GenerateEntityClassName(x) == component.MainClass.Name[3..])
+                .Where(x => x.GetEntityClassName() == component.MainClass.Name[3..])
                 .FirstOrDefault() ?? throw new InvalidOperationException($"Entity for component {component.MainClass.Name} not found");
 
             classes.Add(
@@ -153,7 +153,7 @@ public class GuiPackage : CSharpCodePackage
 
         foreach (var cls in classes)
         {
-            var dotClassName = CSharpHelper.GenerateEntityClassName(cls.EntityDefinition);
+            var dotClassName = cls.EntityDefinition.GetEntityClassName();
             var fieldName = "_uil" + dotClassName;
             var propName = "Uil" + dotClassName;
             var localName = NameHelper.GetLocalNameUpperCase(cls.EntityDefinition.Names, preferNaturalLanguageForComments);

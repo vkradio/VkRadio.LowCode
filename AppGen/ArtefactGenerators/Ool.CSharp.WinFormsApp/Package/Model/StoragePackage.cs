@@ -50,7 +50,7 @@ public class StoragePackage : CSharpCodePackage
                 var thisEntDef = domainModel
                     .AllEntityDefinitions
                     .Values
-                    .Where(entDef => CSharpHelper.GenerateEntityClassName(entDef) == entityClassName).Single();
+                    .Where(entDef => entDef.GetEntityClassName() == entityClassName).Single();
 
                 classDescriptors.Add(new CSharpHelper.ClassNameEntityDefPair
                 {
@@ -203,7 +203,7 @@ public class StoragePackage : CSharpCodePackage
 
                 foreach (var entityDef in domainModel.AllEntityDefinitions.Values)
                 {
-                    if (CSharpHelper.GenerateEntityClassName(entityDef) == className)
+                    if (entityDef.GetEntityClassName() == className)
                     {
                         thisEntityDef = entityDef;
                         break;

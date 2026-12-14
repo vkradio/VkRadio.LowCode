@@ -18,7 +18,7 @@ public class CSPropertyGetterPredefinedObject : CSPropertyGetter
         var type = (CSharpReferenceType)Property.Type;
         var notNullableExclamation = type.SupportNullableRefTypes;
 
-        var entityClassName = CSharpHelper.GenerateEntityClassName(CorrespondingPEI.EntityDefinition);
+        var entityClassName = CorrespondingPEI.EntityDefinition.GetEntityClassName();
 
         return [$"get => ({entityClassName})StorageRegistry.Instance.{entityClassName}Storage.Restore({IdConstName}){(notNullableExclamation ? "!" : string.Empty)};"];
     }

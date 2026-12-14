@@ -35,7 +35,7 @@ public class ListsPackage : CSharpCodePackage
 
         foreach (var entityDef in entityDefs)
         {
-            var typeName = CSharpHelper.GenerateEntityClassName(entityDef);
+            var typeName = entityDef.GetEntityClassName();
             var formName = "DOL" + typeName;
 
             #region Main comonent of a card

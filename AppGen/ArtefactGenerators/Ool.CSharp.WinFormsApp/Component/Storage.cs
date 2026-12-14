@@ -16,9 +16,7 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 
 public class Storage : CSComponentWMainClass
 {
-    private static string GetEntityClassName(EntityDefinition entityDefinition) => CSharpHelper.GenerateEntityClassName(GuardRule.Forbid.Null(entityDefinition, nameof(entityDefinition)));
-
-    private static string GetStorageClassName(EntityDefinition entityDefinition) => GetStorageClassName(GetEntityClassName(entityDefinition));
+    private static string GetStorageClassName(EntityDefinition entityDefinition) => GetStorageClassName(entityDefinition.GetEntityClassName());
 
     private static string GetStorageClassName(string entityClassName) => $"{GuardRule.Forbid.NullOrEmpty(entityClassName, nameof(entityClassName))}Storage";
 
@@ -473,7 +471,7 @@ public class Storage : CSComponentWMainClass
 
     public static CSClass CreateStorageClass(CSComponentWMainClass component, EntityDefinition entityDefinition, DBSchemaDomainModel dbModel, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)
     {
-        var entityClassName = CSharpHelper.GenerateEntityClassName(entityDefinition);
+        var entityClassName = GuardRule.Forbid.Null(entityDefinition, nameof(entityDefinition)).GetEntityClassName();
         var storageClassName = entityClassName + "Storage";
         var correspondence = (TableAndEntityCorrespondence)dbModel.TableAndSourceCorrespondences[entityDefinition.Id];
 

@@ -50,8 +50,6 @@ public static class CSharpHelper
         return result;
     }
 
-    public static string GenerateEntityClassName(EntityDefinition entityDef) => NameHelper.NamesToPascalCase(entityDef.Names);
-
     /// <summary>
     /// Generate name of a widget for editing a property on a object edition card
     /// </summary>

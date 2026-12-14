@@ -364,7 +364,7 @@ public class EntityPackage : CSharpCodePackage
         {
             var pdo = propDef.OwnerDefinition.DomainModel.AllPredefinedEntities[defaultValue.Key];
             var constName = NameHelper.NameToConstantId(pdo.Names);
-            var className = CSharpHelper.GenerateEntityClassName(pdo.EntityDefinition);
+            var className = pdo.EntityDefinition.GetEntityClassName();
             result = string.Format("{0}.Predefined.{1}", className, constName);
         }
 
@@ -860,7 +860,7 @@ public class EntityPackage : CSharpCodePackage
 
     public static CSClass CreateEntityClass(CSComponentWMainClass component, EntityDefinition entityDef, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportNullableRefTypes)
     {
-        var name = CSharpHelper.GenerateEntityClassName(entityDef);
+        var name = entityDef.GetEntityClassName();
 
         var result = new CSClass(
             name,
@@ -938,7 +938,7 @@ public class EntityPackage : CSharpCodePackage
                     null,
                     new XmlComment(NameHelper.GetLocalNameUpperCase(pdo.Names, preferNaturalLanguageForComments)),
                     null,
-                    new CSharpReferenceDomainType(supportNullableRefTypes, CSharpHelper.GenerateEntityClassName(pdo.EntityDefinition), false)
+                    new CSharpReferenceDomainType(supportNullableRefTypes, pdo.EntityDefinition.GetEntityClassName(), false)
                 );
                 var predefGetter = new CSPropertyGetterPredefinedObject(predefProp, pdo, NameHelper.NameToConstantId(pdo.Names));
                 predefProp.SetGetter(predefGetter);
@@ -961,7 +961,7 @@ public class EntityPackage : CSharpCodePackage
 
         foreach (var entityDef in entityDefs)
         {
-            var name = CSharpHelper.GenerateEntityClassName(entityDef);
+            var name = entityDef.GetEntityClassName();
 
             var modelComponent = new CSComponentWMainClass(this, $"{name}.cs")
             {

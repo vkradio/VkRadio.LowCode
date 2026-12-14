@@ -619,7 +619,7 @@ public class ElementsPackage : CSharpCodePackage
 
         foreach (var entityDef in entityDefs)
         {
-            var name = CSharpHelper.GenerateEntityClassName(entityDef);
+            var name = entityDef.GetEntityClassName();
             var formName = "DOP" + name;
 
             #region Main component of a card

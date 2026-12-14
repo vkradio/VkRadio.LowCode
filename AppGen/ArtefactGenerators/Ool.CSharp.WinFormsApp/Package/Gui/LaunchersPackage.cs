@@ -23,7 +23,7 @@ public class LaunchersPackage : CSharpCodePackage
 
         foreach (var entDef in entityDefs)
         {
-            var typeName = CSharpHelper.GenerateEntityClassName(entDef);
+            var typeName = entDef.GetEntityClassName();
             var uilName = "Uil" + typeName;
 
             var component = new CSComponentWMainClass(this, $"{uilName}.cs")
