@@ -12,7 +12,7 @@ public class EntitiesPackage : CSharpCodePackage
     public EntitiesPackage(string rootNamespace, CSharpProjectBase parentPackage)
         : base(rootNamespace, parentPackage, c_packageName, Path.Combine(parentPackage.FullPath, c_packageName))
     {
-        ComponentGenerationContext = new FileScopedNamespaceGenerationContext(true);
+        ComponentGenerationContext = new ModernComponentGenerationContext(true);
 
         foreach (var kv in parentPackage.ParentPackage.Generator.DomainModel.AllEntityDefinitions)
         {

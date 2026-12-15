@@ -18,7 +18,7 @@ public class CSConstructor : CSMethod
         cSharpClass,
         cSharpClass.Name,
         docComment,
-        visibility,
+        visibility ?? throw new ArgumentNullException($"{nameof(visibility)} should be set explicitly", nameof(visibility)),
         null,
         null,
         bodyStrings,
@@ -36,9 +36,11 @@ public class CSConstructor : CSMethod
 
         var firstWords = new List<string>();
 
-        if (Visibility.Value != ElementVisibilityEnum.Private)
+        var modernGen = generationContext is ModernComponentGenerationContext;
+
+        if (modernGen || Visibility.Value != ElementVisibilityEnum.Private)
         {
-            firstWords.Add(Visibility.ToString());
+            firstWords.Add(Visibility.ToString()!);
         }
 
         if (IsStatic)

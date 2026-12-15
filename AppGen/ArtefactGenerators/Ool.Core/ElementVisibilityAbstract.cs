@@ -1,4 +1,6 @@
-﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+
+namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
 
 public abstract class ElementVisibilityAbstract
 {
@@ -6,5 +8,5 @@ public abstract class ElementVisibilityAbstract
 
     public ElementVisibilityEnum Value { get => _value; protected set => _value = value; }
 
-    public new abstract string ToString();
+    public abstract string ToString(IComponentGenerationContext? generationContext);
 }

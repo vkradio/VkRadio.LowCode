@@ -36,7 +36,8 @@ public class CSClassField : ClassField, IPropertyOrField
         XmlComment? docComment = null,
         ElementVisibilityAbstract? visibility = null,
         string? initialValue = null,
-        bool isStatic = false
+        bool isStatic = false,
+        string? additionalKeywords = null
     ) : base(
         name,
         owningClass,
@@ -47,25 +48,38 @@ public class CSClassField : ClassField, IPropertyOrField
     )
     {
         Type = type;
+        AdditionalKeywords = additionalKeywords;
     }
 
     public CSharpTypeBase Type { get; private set; }
 
     public new XmlComment? DocComment { get => (XmlComment?)_docComment; set => _docComment = value; }
 
+    public string? AdditionalKeywords { get; protected set; }
+
     protected override string GenerateTextConcrete(IComponentGenerationContext? generationContext)
     {
         var addKeywords = string.Empty;
+
+        if (!string.IsNullOrEmpty(AdditionalKeywords))
+        {
+            addKeywords += AdditionalKeywords + " ";
+        }
 
         if (_isStatic)
         {
             addKeywords += "static ";
         }
 
+        var modernGen = generationContext is ModernComponentGenerationContext genContext;
+
         return string.Format(
             "{0}{1}{2}{3} {4}{5};",
             TabChars,
-            _visibility.Value != ElementVisibilityEnum.Private ? _visibility.ToString() + " " : string.Empty,
+            (modernGen
+                ? _visibility.ToString()
+                : _visibility.Value != ElementVisibilityEnum.Private ? _visibility.ToString() + " " : string.Empty
+            ),
             addKeywords,
             Type,
             _name,

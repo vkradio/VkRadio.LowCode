@@ -2,9 +2,9 @@
 
 namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
 
-public class FileScopedNamespaceGenerationContext : IComponentGenerationContext
+public class ModernComponentGenerationContext : IComponentGenerationContext
 {
-    public FileScopedNamespaceGenerationContext(bool fileScopedNamespace = true)
+    public ModernComponentGenerationContext(bool fileScopedNamespace = true)
     {
         FileScopedNamespace = fileScopedNamespace;
     }

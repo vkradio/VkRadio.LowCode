@@ -1,4 +1,6 @@
-﻿namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Component;
+
+namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
 
 public class ElementVisibilityClassic : ElementVisibilityAbstract
 {
@@ -17,7 +19,7 @@ public class ElementVisibilityClassic : ElementVisibilityAbstract
         Public = new() { Value = ElementVisibilityEnum.Public };
     }
 
-    public override string ToString()
+    public new string ToString()
     {
         var result = _value switch
         {
@@ -31,5 +33,10 @@ public class ElementVisibilityClassic : ElementVisibilityAbstract
         };
 
         return result;
+    }
+
+    public override string ToString(IComponentGenerationContext? generationContext)
+    {
+        return ToString();
     }
 }

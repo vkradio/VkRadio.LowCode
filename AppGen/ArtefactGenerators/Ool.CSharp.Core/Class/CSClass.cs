@@ -57,7 +57,7 @@ public class CSClass : AbstClassNS.Class
     {
         var text = base.GenerateClassDocComment(generationContext);
 
-        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+        var fileScopedNamespace = generationContext is ModernComponentGenerationContext genContext && genContext.FileScopedNamespace;
 
         if (!fileScopedNamespace)
         {
@@ -84,7 +84,7 @@ public class CSClass : AbstClassNS.Class
         text.Add(classNameString);
         text.Add("{");
 
-        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+        var fileScopedNamespace = generationContext is ModernComponentGenerationContext genContext && genContext.FileScopedNamespace;
 
         if (!fileScopedNamespace)
         {
@@ -256,7 +256,7 @@ public class CSClass : AbstClassNS.Class
             text.RemoveAt(text.Count - 1);
         }
 
-        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+        var fileScopedNamespace = generationContext is ModernComponentGenerationContext genContext && genContext.FileScopedNamespace;
 
         if (!fileScopedNamespace)
         {
@@ -274,7 +274,7 @@ public class CSClass : AbstClassNS.Class
 
     protected override string[] GenerateClassFooter(IComponentGenerationContext? generationContext)
     {
-        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+        var fileScopedNamespace = generationContext is ModernComponentGenerationContext genContext && genContext.FileScopedNamespace;
 
         return fileScopedNamespace
             ? ["}"]

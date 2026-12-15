@@ -68,7 +68,7 @@ public class CSComponent : CompNS.Component
             text.Add(string.Empty);
         }
 
-        var fileScopedNamespace = generationContext is FileScopedNamespaceGenerationContext genContext && genContext.FileScopedNamespace;
+        var fileScopedNamespace = generationContext is ModernComponentGenerationContext genContext && genContext.FileScopedNamespace;
 
         text.Add($"namespace {Namespace}{(fileScopedNamespace ? ";" : string.Empty)}");
         text.Add(fileScopedNamespace ? string.Empty : "{");
