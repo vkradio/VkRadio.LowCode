@@ -13,11 +13,18 @@ public static class NameDictionary
     /// </summary>
     /// <param name="xel">XML node</param>
     /// <returns>Name dictionary</returns>
-    public static Dictionary<NaturalLanguageEnum, string> LoadNamesFromContainingXElement(XElement xel)
+    public static Dictionary<NaturalLanguageEnum, string> LoadNamesFromContainingXElement(XElement xel, bool singleItemMode = false)
     {
         var result = new Dictionary<NaturalLanguageEnum,string>();
 
-        foreach (var childXel in xel.Elements("Name"))
+        var elementName = "Name";
+
+        if (singleItemMode)
+        {
+            elementName += "OfSingleItemInTable";
+        }
+
+        foreach (var childXel in xel.Elements(elementName))
         {
             result.Add(StringToEnumCode(childXel.Attribute("lang")!.Value), childXel.Value);
         }
@@ -43,7 +50,7 @@ public static class NameDictionary
     /// <summary>
     /// List of all supported natural languages (useful for testing for an existence of words in all languages)
     /// </summary>
-    public static NaturalLanguageEnum[] AllHumanLanguages => Enum.GetValues<NaturalLanguageEnum>();
+    public static NaturalLanguageEnum[] AllNaturalLanguages => Enum.GetValues<NaturalLanguageEnum>();
 
     /// <summary>
     /// Heuristic language detection
@@ -57,6 +64,19 @@ public static class NameDictionary
             : NaturalLanguageEnum.En;
     }
 
+    public static Dictionary<string, string> DepluralizationRu = new Dictionary<string, string>
+    {
+        ["а"] = "",
+        ["ы"] = ""
+    };
+
+    public static Dictionary<string, string> DepluralizationEn = new Dictionary<string, string>
+    {
+        ["ies"] = "y",
+        ["es"] = "",
+        ["s"] = ""
+    };
+
     /// <summary>
     /// Enrich the language dictionary from other dictionary.
     /// If a dictionary recipient has no word in a language of a source dictionary, this word is added there.
@@ -65,12 +85,64 @@ public static class NameDictionary
     /// <param name="src">Dictionary source</param>
     public static void EnrichNames(IDictionary<NaturalLanguageEnum, string> dest, IReadOnlyDictionary<NaturalLanguageEnum, string> src)
     {
-        foreach (var lang in AllHumanLanguages)
+        foreach (var lang in AllNaturalLanguages)
         {
             if (!dest.ContainsKey(lang) && src.ContainsKey(lang))
             {
                 dest.Add(lang, src[lang]);
             }
+        }
+    }
+
+    public static void EnrichAndDepluralizeNames(IDictionary<NaturalLanguageEnum, string> dest, IReadOnlyDictionary<NaturalLanguageEnum, string> pluralizedSrc, IReadOnlyDictionary<NaturalLanguageEnum, string> defaultSrc)
+    {
+        foreach (var lang in AllNaturalLanguages)
+        {
+            var depluralizeDict = lang == NaturalLanguageEnum.Ru ? DepluralizationRu : DepluralizationEn;
+
+            if (!dest.ContainsKey(lang))
+            {
+                string? addValue = null;
+
+                if (pluralizedSrc.ContainsKey(lang))
+                {
+                    addValue = Depluralize(depluralizeDict, pluralizedSrc[lang]);
+                }
+                else if (defaultSrc.ContainsKey(lang))
+                {
+                    addValue = defaultSrc[lang];
+                }
+
+                if (addValue != null)
+                {
+                    dest.Add(lang, addValue);
+                }
+            }
+        }
+
+        static string Depluralize(Dictionary<string, string> deplDict, string pluralWord)
+        {
+            if (string.IsNullOrEmpty(pluralWord))
+            {
+                return pluralWord;
+            }
+
+            var deplReplace = deplDict.FirstOrDefault(kv => pluralWord.EndsWith(kv.Key));
+
+            string depluralized;
+
+            if (!deplReplace.Equals(default(KeyValuePair<string, string>)))
+            {
+                var endingLen = deplReplace.Key.Length;
+
+                depluralized = pluralWord[..^endingLen];
+            }
+            else
+            {
+                depluralized = pluralWord; // Nothing we can do here
+            }
+
+            return depluralized;
         }
     }
 
@@ -85,7 +157,7 @@ public static class NameDictionary
     /// <param name="src">Source dictionary</param>
     public static void EnrichNamesForCollection(IDictionary<NaturalLanguageEnum, string> dest, IReadOnlyDictionary<NaturalLanguageEnum, string> src)
     {
-        foreach (var lang in AllHumanLanguages)
+        foreach (var lang in AllNaturalLanguages)
         {
             if (!dest.ContainsKey(lang) && src.ContainsKey(lang))
             {

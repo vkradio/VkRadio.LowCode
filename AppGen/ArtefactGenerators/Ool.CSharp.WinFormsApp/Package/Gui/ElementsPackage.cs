@@ -58,8 +58,8 @@ public class ElementsPackage : CSharpCodePackage
         );
         cSharpClass.AddConstructor(CSharpHelper.GenerateMethodKey(ctor), ctor);
 
-        ctor.BodyStrings.Add("InitializeComponent();");
-        ctor.BodyStrings.Add(string.Empty);
+        ctor.AddBodyString("InitializeComponent();");
+        ctor.AddBodyString(string.Empty);
 
         foreach (var propDef in entityDef.PropertyDefinitions.Values)
         {
@@ -70,11 +70,11 @@ public class ElementsPackage : CSharpCodePackage
             {
                 if (wDesc.WidgetName[..3] == "SF_")
                 {
-                    ctor.BodyStrings.Add(string.Format("{0}.ValueChanged += (s, e) => AnyValueChanged(s, e);", wDesc.WidgetName));
+                    ctor.AddBodyString(string.Format("{0}.ValueChanged += (s, e) => AnyValueChanged(s, e);", wDesc.WidgetName));
                 }
                 else if (wDesc.WidgetName[..4] == "CHK_")
                 {
-                    ctor.BodyStrings.Add(string.Format("{0}.CheckStateChanged += (s, e) => AnyValueChanged(s, e);", wDesc.WidgetName));
+                    ctor.AddBodyString(string.Format("{0}.CheckStateChanged += (s, e) => AnyValueChanged(s, e);", wDesc.WidgetName));
                 }
                 else
                 {
@@ -85,23 +85,23 @@ public class ElementsPackage : CSharpCodePackage
             {
                 var propClassName = NameHelper.NamesToPascalCase(propDef.Names);
 
-                ctor.BodyStrings.Add(string.Format("{0}.ValueChanged += (s, e) => AnyValueChanged(s, e);", wDesc.WidgetName));
+                ctor.AddBodyString(string.Format("{0}.ValueChanged += (s, e) => AnyValueChanged(s, e);", wDesc.WidgetName));
 
                 if (!(propDef.FunctionalType is PFTBackReferencedTable || propDef.FunctionalType is PFTTablePart))
                 {
-                    ctor.BodyStrings.Add(string.Format("{0}.ClearClick += (s, e) => {{ ClearValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
+                    ctor.AddBodyString(string.Format("{0}.ClearClick += (s, e) => {{ ClearValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
                     clearProps.Add(wDesc);
 
-                    ctor.BodyStrings.Add(string.Format("{0}.SelectClick += (s, e) => {{ SelectValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
-                    ctor.BodyStrings.Add(string.Format("{0}.QuickSelectClick += (s, e) => {{ QuickSelectValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
+                    ctor.AddBodyString(string.Format("{0}.SelectClick += (s, e) => {{ SelectValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
+                    ctor.AddBodyString(string.Format("{0}.QuickSelectClick += (s, e) => {{ QuickSelectValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
                     selectProps.Add(wDesc);
 
-                    ctor.BodyStrings.Add(string.Format("{0}.CardClick += (s, e) => {{ Card{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
+                    ctor.AddBodyString(string.Format("{0}.CardClick += (s, e) => {{ Card{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
                     cardProps.Add(wDesc);
                 }
                 else
                 {
-                    ctor.BodyStrings.Add(string.Format("{0}.SelectClick += (s, e) => {{ ListValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
+                    ctor.AddBodyString(string.Format("{0}.SelectClick += (s, e) => {{ ListValue{1}(); }};", wDesc.WidgetName, wDesc.PropertyName));
                     listProps.Add(wDesc);
                 }
             }
@@ -126,23 +126,23 @@ public class ElementsPackage : CSharpCodePackage
         );
 
         var param = new CSParameter("in_o", new CSharpReferenceTechnicalType(false, "DbMappedDOT", false));
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
         cSharpClass.AddMethod(CSharpHelper.GenerateMethodKey(method), method);
 
         var className = NameHelper.NamesToPascalCase(entityDef.Names);
 
-        method.BodyStrings.Add(string.Format("{0} o = ({1})in_o;", className, className));
-        method.BodyStrings.Add(string.Empty);
+        method.AddBodyString(string.Format("{0} o = ({1})in_o;", className, className));
+        method.AddBodyString(string.Empty);
 
         foreach (var wDesc in widgetDescs)
         {
             if (wDesc.WidgetName[..3] == "SF_")
             {
-                method.BodyStrings.Add(string.Format("{0}.SetValue(o.{1});", wDesc.WidgetName, wDesc.PropertyName));
+                method.AddBodyString(string.Format("{0}.SetValue(o.{1});", wDesc.WidgetName, wDesc.PropertyName));
             }
             else if (wDesc.WidgetName[..4] == "CHK_")
             {
-                method.BodyStrings.Add(string.Format("{0}.Checked = o.{1};", wDesc.WidgetName, wDesc.PropertyName));
+                method.AddBodyString(string.Format("{0}.Checked = o.{1};", wDesc.WidgetName, wDesc.PropertyName));
             }
             else if (wDesc.WidgetName[..4] == "SEL_")
             {
@@ -154,7 +154,7 @@ public class ElementsPackage : CSharpCodePackage
                     value = PropertyNameToCountMethod(value);
                 }
 
-                method.BodyStrings.Add(string.Format("{0}.SetValue(o.{1});", wDesc.WidgetName, value));
+                method.AddBodyString(string.Format("{0}.SetValue(o.{1});", wDesc.WidgetName, value));
             }
             else
             {
@@ -185,7 +185,7 @@ public class ElementsPackage : CSharpCodePackage
         );
 
         var param = new CSParameter("in_o", new CSharpReferenceTechnicalType(false, "DbMappedDOT", false));
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
         cSharpClass.AddMethod(CSharpHelper.GenerateMethodKey(method), method);
 
         var propSetted = false;
@@ -207,12 +207,12 @@ public class ElementsPackage : CSharpCodePackage
                         : string.Empty
                 );
 
-                method.BodyStrings.Add(string.Format("o.{0} = {1}.{2};", wDesc.PropertyName, wDesc.WidgetName, gettingMethod));
+                method.AddBodyString(string.Format("o.{0} = {1}.{2};", wDesc.PropertyName, wDesc.WidgetName, gettingMethod));
                 propSetted = true;
             }
             else if (wDesc.WidgetName[..4] == "CHK_")
             {
-                method.BodyStrings.Add(string.Format("o.{0} = {1}.Checked;", wDesc.PropertyName, wDesc.WidgetName));
+                method.AddBodyString(string.Format("o.{0} = {1}.Checked;", wDesc.PropertyName, wDesc.WidgetName));
                 propSetted = true;
             }
             else if (wDesc.WidgetName[..4] == "SEL_")
@@ -227,10 +227,10 @@ public class ElementsPackage : CSharpCodePackage
 
         if (propSetted)
         {
-            method.BodyStrings.Add(string.Empty);
+            method.AddBodyString(string.Empty);
         }
 
-        method.BodyStrings.Add("return null;");
+        method.AddBodyString("return null;");
     }
 
     private static void GenerateMethodsForClearProps(CSClass cSharpClass, List<CSharpHelper.PropertyWidgetDescriptor> clearProps, NaturalLanguageEnum preferNaturalLanguageForComments)
@@ -402,9 +402,9 @@ public class ElementsPackage : CSharpCodePackage
             );
 
             var param = new CSParameter("sender", new CSharpReferenceTechnicalType(supportNullableRefTypes, TypeEnum.Object, true));
-            method.Params.Add(param.Name, param);
+            method.AddParameter(param);
             param = new CSParameter("e", new CSharpReferenceTechnicalType(supportNullableRefTypes, "EventArgs", false));
-            method.Params.Add(param.Name, param);
+            method.AddParameter(param);
             cSharpClass.AddMethod(CSharpHelper.GenerateMethodKey(method), method);
         }
     }
@@ -452,12 +452,12 @@ public class ElementsPackage : CSharpCodePackage
             }
 
             fieldName += "_id";
-            method.BodyStrings.Add(string.Format("FilterSimple fs = new FilterSimple(\"COALESCE(\\\"{0}\\\", '\" + Guid.NewGuid().ToString() + \"') = '\" + (_dataObject.Id.HasValue ? _dataObject.Id.Value : Guid.Empty).ToString() + \"'\", null);", fieldName));
-            method.BodyStrings.Add(string.Empty);
-            method.BodyStrings.Add(string.Format("using (Form frm = UiRegistry.Instance.Uil{0}.CreateList(false, fs))", wDesc.PropertyClass));
-            method.BodyStrings.Add("    frm.ShowDialog(this);");
-            method.BodyStrings.Add(string.Format("{0} o = ({0})_dataObject;", entityClassName));
-            method.BodyStrings.Add(string.Format("{0}.SetValue(o.{1});", wDesc.WidgetName, PropertyNameToCountMethod(wDesc.PropertyName)));
+            method.AddBodyString(string.Format("FilterSimple fs = new FilterSimple(\"COALESCE(\\\"{0}\\\", '\" + Guid.NewGuid().ToString() + \"') = '\" + (_dataObject.Id.HasValue ? _dataObject.Id.Value : Guid.Empty).ToString() + \"'\", null);", fieldName));
+            method.AddBodyString(string.Empty);
+            method.AddBodyString(string.Format("using (Form frm = UiRegistry.Instance.Uil{0}.CreateList(false, fs))", wDesc.PropertyClass));
+            method.AddBodyString("    frm.ShowDialog(this);");
+            method.AddBodyString(string.Format("{0} o = ({0})_dataObject;", entityClassName));
+            method.AddBodyString(string.Format("{0}.SetValue(o.{1});", wDesc.WidgetName, PropertyNameToCountMethod(wDesc.PropertyName)));
         }
     }
 

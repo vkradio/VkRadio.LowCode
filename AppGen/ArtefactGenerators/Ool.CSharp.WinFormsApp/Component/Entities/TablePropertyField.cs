@@ -10,9 +10,7 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 
 public class TablePropertyField : CSClassField
 {
-    private static string PropertyPluralizedCamelCase(IPropertyDefinition propertyDefinition) => NameHelper.NamesToCamelCasePlural(propertyDefinition.Names);
-
-    private static string PropertyEntity(IPropertyDefinition propertyDefinition)
+    private static string GetFieldEntity(IPropertyDefinition propertyDefinition)
     {
         if (propertyDefinition.FunctionalType is not IPFTTable)
         {
@@ -26,8 +24,8 @@ public class TablePropertyField : CSClassField
 
     public TablePropertyField(IPropertyDefinition propertyDefinition, NaturalLanguageEnum languageForComment)
         : base(
-            new CSharpReferenceTechnicalType(true, $"List<{PropertyEntity(propertyDefinition)}>", false),
-            $"_{PropertyPluralizedCamelCase(propertyDefinition)}",
+            new CSharpReferenceTechnicalType(true, $"List<{GetFieldEntity(propertyDefinition)}>", false),
+            CommonCode.GetFieldName(propertyDefinition),
             null,
             Comment(propertyDefinition, languageForComment),
             ElementVisibilityClassic.Private,
@@ -36,5 +34,11 @@ public class TablePropertyField : CSClassField
             "readonly"
         )
     {
+        PropertyDefinition = propertyDefinition;
+        EntityName = GetFieldEntity(propertyDefinition);
     }
+
+    public IPropertyDefinition PropertyDefinition { get; private set; }
+
+    public string EntityName { get; private set; }
 }

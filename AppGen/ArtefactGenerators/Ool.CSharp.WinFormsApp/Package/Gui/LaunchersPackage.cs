@@ -52,8 +52,8 @@ public class LaunchersPackage : CSharpCodePackage
                 ElementVisibilityClassic.Public
             );
             cls.AddConstructor(CSharpHelper.GenerateMethodKey(ctor), ctor);
-            ctor.BodyStrings.Add(string.Format("_storage = StorageRegistry.Instance.{0}Storage;", typeName));
-            ctor.BodyStrings.Add(string.Format("_dotName = \"{0}\";", NameHelper.EncodeCSharpText(NameHelper.GetLocalNameUpperCase(entDef.Names, uiLanguage))));
+            ctor.AddBodyString(string.Format("_storage = StorageRegistry.Instance.{0}Storage;", typeName));
+            ctor.AddBodyString(string.Format("_dotName = \"{0}\";", NameHelper.EncodeCSharpText(NameHelper.GetLocalNameUpperCase(entDef.Names, uiLanguage))));
 
             var methodCard = new CSMethod(
                 cls,
@@ -73,7 +73,7 @@ public class LaunchersPackage : CSharpCodePackage
                 false
             );
             var param = new CSParameter("in_o", new CSharpReferenceTechnicalType(false, "DbMappedDOT", false));
-            methodCard.Params.Add(param.Name, param);
+            methodCard.AddParameter(param);
             cls.AddMethod(CSharpHelper.GenerateMethodKey(methodCard), methodCard);
 
             var methodList = new CSMethod(

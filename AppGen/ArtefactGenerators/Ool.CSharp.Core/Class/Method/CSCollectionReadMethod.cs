@@ -33,24 +33,24 @@ public class CSCollectionReadMethod : CSMethod
         DocComment!.Text += preferNaturalLanguageForComments == NaturalLanguageEnum.Ru ? " (чтение коллекции)" : " (read collection)";
 
         var param = new CSParameter("additionalWhere", new CSharpReferenceTechnicalType(supportNullableRefTypes, TypeEnum.String, true), "null");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         param = new CSParameter("@params", new CSharpReferenceTechnicalType(supportNullableRefTypes, "DbParameter[]", true), "null");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         param = new CSParameter("orderBy", new CSharpReferenceTechnicalType(supportNullableRefTypes, TypeEnum.String, true), "null");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         param = new CSParameter("transaction", new CSharpReferenceTechnicalType(supportNullableRefTypes, "DbTransaction", true), "null");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         param = new CSParameter("doNotUseDefaultOrder", new CSharpValueType(TypeEnum.Bool, false), "false");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         param = new CSParameter("selectTop", new CSharpValueType(TypeEnum.Int32, false), "0");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         var basePropName = NameHelper.NamesToPascalCase(propDef.Names, true);
-        BodyStrings.Add($"StorageRegistry.Instance.{((CSharpReferenceDomainListType)ReturnType).EntityName}Storage.ReasAsCollectionForParent({basePropName}Filter, additionalWhere, @params, orderBy, transaction, doNotUseDefaultOrder, selectTop);");
+        AddBodyString($"StorageRegistry.Instance.{((CSharpReferenceDomainListType)ReturnType).EntityName}Storage.ReasAsCollectionForParent({basePropName}Filter, additionalWhere, @params, orderBy, transaction, doNotUseDefaultOrder, selectTop);");
     }
 }

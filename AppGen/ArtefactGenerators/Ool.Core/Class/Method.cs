@@ -8,6 +8,10 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core.Class;
 /// </summary>
 public abstract class Method
 {
+    protected Dictionary<string, ParameterSimple> _params = [];
+
+    protected readonly List<string> _bodyStrings = [];
+
     protected Method(
         Class owningClass,
         string name,
@@ -24,8 +28,8 @@ public abstract class Method
         DocComment = docComment;
         Visibility = visibility ?? ElementVisibilityClassic.Public;
         IsStatic = isStatic;
-        Params = (parameters ?? []).ToDictionary(x => x.Name, x => x);
-        BodyStrings = (bodyStrings ?? []).ToList();
+        _params = (parameters ?? []).ToDictionary(x => x.Name, x => x);
+        _bodyStrings = (bodyStrings ?? []).ToList();
         HintSingleLineBody = hintSingleLine;
     }
 
@@ -59,12 +63,12 @@ public abstract class Method
     /// <summary>
     /// Parameters (key - name, value - the parameter)
     /// </summary>
-    public IDictionary<string, ParameterSimple> Params { get; protected set; }
+    public IReadOnlyDictionary<string, ParameterSimple> Params => _params.AsReadOnly();
 
     /// <summary>
     /// Method body strings
     /// </summary>
-    public IList<string> BodyStrings { get; protected set; }
+    public IReadOnlyList<string> BodyStrings => _bodyStrings.AsReadOnly();
 
     /// <summary>
     /// Should generate method body as a single line with its name
@@ -93,4 +97,21 @@ public abstract class Method
 
         return [.. text];
     }
+
+    public void AddParameter(ParameterSimple parameter)
+    {
+        if (_params.ContainsKey(parameter.Name))
+        {
+            throw new ArgumentException($"Parameter with key \"{parameter.Name}\" already exists", nameof(parameter));
+        }
+
+        _params.Add(parameter.Name, parameter);
+    }
+
+    public void AddBodyString(string textLine) => _bodyStrings.Add(textLine ?? string.Empty);
+
+    public void UpdateBodyString(int index, string newValue) =>
+        _bodyStrings[GuardRule.Allow.Range(0, _bodyStrings.Count - 1, index, $"{nameof(index)} is out of range", nameof(index))] = newValue ?? string.Empty;
+
+    public void AddBodyStrings(IEnumerable<string> textLines) => _bodyStrings.AddRange(textLines ?? Enumerable.Empty<string>());
 }

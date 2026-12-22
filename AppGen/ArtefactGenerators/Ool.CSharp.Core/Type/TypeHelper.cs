@@ -87,7 +87,7 @@ public static class TypeHelper
         return entityDefinition.GetEntityClassName();
     }
 
-    public static TypeEnum? GetPredefinedType(this PropertyDefinition propDef, bool returnNullIfNotApplicable = false) => propDef.FunctionalType switch
+    public static TypeEnum? GetPredefinedType(this IPropertyDefinition propDef, bool returnNullIfNotApplicable = false) => propDef.FunctionalType switch
     {
         PFTBoolean => TypeEnum.Bool,
         PFTDateTime => TypeEnum.DateTime,
@@ -100,7 +100,9 @@ public static class TypeHelper
             : throw new ArgumentException($"{nameof(propDef)} has no mapping to one of predefined C# types", nameof(propDef))
     };
 
-    public static string ProtectReservedTypes(this string typeName) => c_reservedTypeNames.Any(x => x == typeName)
-        ? $"Entities.{typeName}"
+    public static string ProtectReservedTypes(this string typeName, string useNamespace = C_PROTECT_RESERVED_TYPES_NAMESPACE) => c_reservedTypeNames.Any(x => x == typeName)
+        ? $"{useNamespace}.{typeName}"
         : typeName;
+
+    public const string C_PROTECT_RESERVED_TYPES_NAMESPACE = "Entities";
 }

@@ -84,26 +84,48 @@ public class EntityComponent : CSComponentWMainClass
             .Where(x => x.FunctionalType is PFTDependentLink)
             .ToList();
 
-        //var fkProperties = referenceProps
-        //    .Select(x => )
+        var fkProperties = referenceProps
+            .Select(x => new FKProperty(x, preferNaturalLanguageForComments))
+            .ToList();
+
+        if (fkProperties.Count != 0)
+        {
+            fkProperties.ForEach(x => entityClass.AddProperty(x));
+
+            var regionName = preferNaturalLanguageForComments == NaturalLanguageEnum.Ru
+                ? "Внешние ключи"
+                : "FKs";
+            entityClass.AddRegionWithClassParts(regionName, fkProperties.Cast<object>().ToList());
+        }
         #endregion
 
         #region Public Entity Properties
         // 4. Normal public properties, together with IReadOnlyCollection<> properties linked to private fields for table-part properties
+        var normapProps = entityDefinition
+            .PropertyDefinitions
+            .Values
+            .Select(x => new NormalPublicProperty(x, tablePropFields, preferNaturalLanguageForComments))
+            .ToList();
+
+        normapProps.ForEach(x => entityClass.AddProperty(x));
+
+        entityClass.AddRegionWithClassParts(null, normapProps.Cast<object>().ToList());
         #endregion
 
         #region Create and update
         // 5. Constructor to create a new object
+        var publicCtor = new PublicCtor(entityClass, entityDefinition, preferNaturalLanguageForComments);
+        entityClass.AddConstructor(publicCtor);
 
         // 6. Updater to edit the existing object
+        var updateMethod = new UpdateMethod(entityClass, entityDefinition, preferNaturalLanguageForComments);
+        entityClass.AddMethod(updateMethod);
         #endregion
 
         #region Collection items edit method
-        // 7. If Entity has tables, for each - pair of methods:
-
-        // 7.1. Add item
-
-        // 7.2. Remove item
+        // 7. If Entity has tables, for each - pair of methods: AddItem, RemoveItem
+        //var tablePropEditMethods = tableProps
+        //    .Select()
         #endregion
 
         #region Region: Collection database managemement methods

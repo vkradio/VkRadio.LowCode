@@ -24,16 +24,16 @@ public class CSCollectionCountMethod : CSMethod
         DocComment!.Text += preferNaturalLanguageForComments == NaturalLanguageEnum.Ru ? " (подсчет количества объектов)" : " (count an amount of objects)";
 
         var param = new CSParameter("additionalWhere", new CSharpReferenceTechnicalType(supportNullableRefTypes, TypeEnum.String, true), "null");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         param = new CSParameter("@params", new CSharpReferenceTechnicalType(supportNullableRefTypes, "DbParameter[]", true), "null");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         param = new CSParameter("transaction", new CSharpReferenceTechnicalType(supportNullableRefTypes, "DbTransaction", true), "null");
-        Params.Add(param.Name, param);
+        AddParameter(param);
 
         var basePropName = NameHelper.NamesToPascalCase(propDef.Names, true);
         var entityClassName = propDef.GetEntityClassName();
-        BodyStrings.Add($"StorageRegistry.Instance.{entityClassName}Storage.GetCountForParent({basePropName}Filter, additionalWhere, @params, transaction);");
+        AddBodyString($"StorageRegistry.Instance.{entityClassName}Storage.GetCountForParent({basePropName}Filter, additionalWhere, @params, transaction);");
     }
 }

@@ -128,25 +128,25 @@ public class Storage : CSComponentWMainClass
         storageClass.AddConstructor(CSharpHelper.GenerateMethodKey(ctor), ctor);
 
         var ctorParam = new CSParameter("dbProviderFactory", new CSharpReferenceTechnicalType(false, "IDbProviderFactory", false));
-        ctor.Params.Add(ctorParam.Name, ctorParam);
+        ctor.AddParameter(ctorParam);
 
-        ctor.BodyStrings.Add(string.Format("_tableName = \"{0}\";", tableAndDotCorrespondence.Table.Name));
-        ctor.BodyStrings.Add(string.Format("_tableNameQ = \"\\\"{0}\\\"\";", tableAndDotCorrespondence.Table.Name));
+        ctor.AddBodyString(string.Format("_tableName = \"{0}\";", tableAndDotCorrespondence.Table.Name));
+        ctor.AddBodyString(string.Format("_tableNameQ = \"\\\"{0}\\\"\";", tableAndDotCorrespondence.Table.Name));
 
         foreach (var decConstant in decimalConstants)
         {
-            ctor.BodyStrings.Add(string.Format("_decimalFields.Add({0});", decConstant));
+            ctor.AddBodyString(string.Format("_decimalFields.Add({0});", decConstant));
         }
 
         #region Database fields
-        ctor.BodyStrings.Add("_fields = new string[]");
-        ctor.BodyStrings.Add("{");
+        ctor.AddBodyString("_fields = new string[]");
+        ctor.AddBodyString("{");
 
-        ctor.BodyStrings.Add(string.Format("{0}c_fieldId{1}", CSharpHelper.C_TAB, fieldConstants.Count > 0 ? "," : string.Empty));
+        ctor.AddBodyString(string.Format("{0}c_fieldId{1}", CSharpHelper.C_TAB, fieldConstants.Count > 0 ? "," : string.Empty));
 
         for (var i = 0; i < fieldConstants.Count; i += 2)
         {
-            ctor.BodyStrings.Add(string.Format(
+            ctor.AddBodyString(string.Format(
                 "{0}{1}{2}",
                 CSharpHelper.C_TAB,
                 fieldConstants[i].Name,
@@ -154,14 +154,14 @@ public class Storage : CSComponentWMainClass
             ));
         }
 
-        ctor.BodyStrings.Add("};");
+        ctor.AddBodyString("};");
         #endregion
 
         #region Database fields in human language
-        ctor.BodyStrings.Add("_fieldsHuman = new string[]");
-        ctor.BodyStrings.Add("{");
+        ctor.AddBodyString("_fieldsHuman = new string[]");
+        ctor.AddBodyString("{");
 
-        ctor.BodyStrings.Add(string.Format("{0}\"id\"{1}", CSharpHelper.C_TAB, fieldConstants.Count > 0 ? "," : string.Empty));
+        ctor.AddBodyString(string.Format("{0}\"id\"{1}", CSharpHelper.C_TAB, fieldConstants.Count > 0 ? "," : string.Empty));
 
         for (var i = 0; i < fieldConstants.Count; i += 2)
         {
@@ -180,7 +180,7 @@ public class Storage : CSComponentWMainClass
             
             var humanName = corr?.PropertyDefinition.Names[NaturalLanguageEnum.Ru].Replace("\"", "\\\"") ?? throw new GeneratorException($"Correspondence not found for {fieldConstants[i].Name}");
 
-            ctor.BodyStrings.Add(string.Format(
+            ctor.AddBodyString(string.Format(
                 "{0}\"{1}\"{2}",
                 CSharpHelper.C_TAB,
                 humanName,
@@ -188,19 +188,19 @@ public class Storage : CSComponentWMainClass
             ));
         }
 
-        ctor.BodyStrings.Add("};");
+        ctor.AddBodyString("};");
         #endregion
 
-        ctor.BodyStrings.Add("InitParams();");
+        ctor.AddBodyString("InitParams();");
 
         // Fill an Id dictionary of predefined objects
         if (entityDef.PredefinedEntityInstances.Count != 0)
         {
-            ctor.BodyStrings.Add(string.Empty);
+            ctor.AddBodyString(string.Empty);
 
             foreach (var pei in entityDef.PredefinedEntityInstances)
             {
-                ctor.BodyStrings.Add(string.Format("_predefinedObjects.Add(new Guid(\"{0}\"), null{1});", pei.Id, supportNullableRefTypes ? "!" : string.Empty));
+                ctor.AddBodyString(string.Format("_predefinedObjects.Add(new Guid(\"{0}\"), null{1});", pei.Id, supportNullableRefTypes ? "!" : string.Empty));
             }
         }
 
@@ -224,7 +224,7 @@ public class Storage : CSComponentWMainClass
                 closingQuoteSymbol = "\\" + closingQuoteSymbol;
             }
 
-            ctor.BodyStrings.Add(string.Format("_defaultOrderBy = \"{0}{1}{3}{2}\";", openingQuoteSymbol, NameHelper.NameToUnderscoreSeparatedName(orderByProperty.Names), reverseOrder ? " desc" : string.Empty, closingQuoteSymbol));
+            ctor.AddBodyString(string.Format("_defaultOrderBy = \"{0}{1}{3}{2}\";", openingQuoteSymbol, NameHelper.NameToUnderscoreSeparatedName(orderByProperty.Names), reverseOrder ? " desc" : string.Empty, closingQuoteSymbol));
         }
         #endregion
     }
@@ -246,10 +246,10 @@ public class Storage : CSComponentWMainClass
         );
 
         var param = new CSParameter("in_reader", new CSharpReferenceTechnicalType(false, "DbDataReader", false));
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
 
         param = new CSParameter("in_o", new CSharpReferenceTechnicalType(false, entityClassName, false));
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
 
         storageClass.AddMethod(CSharpHelper.GenerateMethodKey(method), method);
         #endregion
@@ -322,7 +322,7 @@ public class Storage : CSComponentWMainClass
                 propName += "Id";
             }
 
-            method.BodyStrings.Add($"in_o.{propName} = {rightPart}");
+            method.AddBodyString($"in_o.{propName} = {rightPart}");
         }
     }
 
@@ -343,10 +343,10 @@ public class Storage : CSComponentWMainClass
         );
 
         var param = new CSParameter("in_params", new CSharpReferenceTechnicalType(false, "DbParameterCollection", false));
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
 
         param = new CSParameter("in_o", new CSharpReferenceTechnicalType(false, entityClassName, false));
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
 
         storageClass.AddMethod(CSharpHelper.GenerateMethodKey(method), method);
         #endregion
@@ -384,14 +384,14 @@ public class Storage : CSComponentWMainClass
             {
                 var propNameWOId = propName;
                 propName += "Id";
-                method.BodyStrings.Add(string.Format("if (!in_o.{0}Id.HasValue && in_o.{0} != null)", propNameWOId));
-                method.BodyStrings.Add(CSharpHelper.C_TAB + string.Format("in_params.Add(_dbProviderFactory.CreateParameter(_parameters[{1}], in_o.{0}.Id!.Value, typeof(Guid), false));", propNameWOId, i));
-                method.BodyStrings.Add("else");
-                method.BodyStrings.Add(CSharpHelper.C_TAB + string.Format("in_params.Add(_dbProviderFactory.CreateParameter(_parameters[{0}], in_o.{1}{4}, typeof({2}), {3}));", i, propName, type.ToString(), isNullable ? "true" : "false", isNullable ? string.Empty : "!.Value"));
+                method.AddBodyString(string.Format("if (!in_o.{0}Id.HasValue && in_o.{0} != null)", propNameWOId));
+                method.AddBodyString(CSharpHelper.C_TAB + string.Format("in_params.Add(_dbProviderFactory.CreateParameter(_parameters[{1}], in_o.{0}.Id!.Value, typeof(Guid), false));", propNameWOId, i));
+                method.AddBodyString("else");
+                method.AddBodyString(CSharpHelper.C_TAB + string.Format("in_params.Add(_dbProviderFactory.CreateParameter(_parameters[{0}], in_o.{1}{4}, typeof({2}), {3}));", i, propName, type.ToString(), isNullable ? "true" : "false", isNullable ? string.Empty : "!.Value"));
             }
             else
             {
-                method.BodyStrings.Add(string.Format("in_params.Add(_dbProviderFactory.CreateParameter(_parameters[{0}], in_o.{1}, typeof({2}), {3}));", i, propName, type.ToString("nq"), isNullable ? "true" : "false"));
+                method.AddBodyString(string.Format("in_params.Add(_dbProviderFactory.CreateParameter(_parameters[{0}], in_o.{1}, typeof({2}), {3}));", i, propName, type.ToString("nq"), isNullable ? "true" : "false"));
             }
         }
     }
@@ -450,23 +450,23 @@ public class Storage : CSComponentWMainClass
         );
 
         var param = new CSParameter($"in_{propName}", new CSharpReferenceTechnicalType(false, TypeEnum.String, false));
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
 
         param = new CSParameter($"in_transaction", new CSharpReferenceTechnicalType(supportNullableRefTypes, "DbTransaction", true), "null");
-        method.Params.Add(param.Name, param);
+        method.AddParameter(param);
 
         storageClass.AddMethod(CSharpHelper.GenerateMethodKey(method), method);
         #endregion
 
-        method.BodyStrings.Add($"if (in_{propName} == null)");
-        method.BodyStrings.Add($"    throw new ArgumentException(\"{propName}\");");
-        method.BodyStrings.Add($"DbParameter[] dbParams = new DbParameter[] {{ _dbProviderFactory.CreateParameter(\"@in_{propName}\", in_{propName}, typeof(string), false) }};");
-        method.BodyStrings.Add($"List<{entityClassName}> result = ReadAsCollection(");
-        method.BodyStrings.Add($"    where: {constName} + \" = @in_{propName}\",");
-        method.BodyStrings.Add($"    parameters: dbParams,");
-        method.BodyStrings.Add($"    transaction: in_transaction");
-        method.BodyStrings.Add($");");
-        method.BodyStrings.Add($"return result{(isSingle ? ".Count != 0 ? result[0] : null" : string.Empty)};");
+        method.AddBodyString($"if (in_{propName} == null)");
+        method.AddBodyString($"    throw new ArgumentException(\"{propName}\");");
+        method.AddBodyString($"DbParameter[] dbParams = new DbParameter[] {{ _dbProviderFactory.CreateParameter(\"@in_{propName}\", in_{propName}, typeof(string), false) }};");
+        method.AddBodyString($"List<{entityClassName}> result = ReadAsCollection(");
+        method.AddBodyString($"    where: {constName} + \" = @in_{propName}\",");
+        method.AddBodyString($"    parameters: dbParams,");
+        method.AddBodyString($"    transaction: in_transaction");
+        method.AddBodyString($");");
+        method.AddBodyString($"return result{(isSingle ? ".Count != 0 ? result[0] : null" : string.Empty)};");
     }
 
     public static CSClass CreateStorageClass(CSComponentWMainClass component, EntityDefinition entityDefinition, DBSchemaDomainModel dbModel, NaturalLanguageEnum preferNaturalLanguageForComments, bool supportNullableRefTypes)

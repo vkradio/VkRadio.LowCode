@@ -97,7 +97,7 @@ public class GuiPackage : CSharpCodePackage
             true,
             true
         );
-        ctorStatic.BodyStrings.Add("_instance = new UiRegistry();");
+        ctorStatic.AddBodyString("_instance = new UiRegistry();");
         clsUiRegistry.AddConstructor(CSharpHelper.GenerateMethodKey(ctorStatic), ctorStatic);
 
         var docCommentSingleton = preferNaturalLanguageForComments == NaturalLanguageEnum.Ru ? "Единственный экземпляр (Singleton)" : "Singleton";
@@ -172,7 +172,7 @@ public class GuiPackage : CSharpCodePackage
             clsUiRegistry.AddField(uilField);
 
             // Constructor that creates launcher instances
-            ctor.BodyStrings.Add(string.Format("{0} = new {1}();", fieldName, propName));
+            ctor.AddBodyString(string.Format("{0} = new {1}();", fieldName, propName));
 
             // Public properties for launchers
             var uilProp = new CSProperty(

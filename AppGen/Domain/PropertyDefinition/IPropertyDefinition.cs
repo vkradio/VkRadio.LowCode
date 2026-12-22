@@ -22,5 +22,7 @@ public interface IPropertyDefinition : IUniqueNamed
     /// </summary>
     public EntityDefinition OwnerDefinition { get; }
 
+    public IReadOnlyDictionary<NaturalLanguageEnum, string> NamesOfSingleItemInTable { get; }
+
     void EnrichNames(IReadOnlyDictionary<NaturalLanguageEnum, string> nameSource);
 }

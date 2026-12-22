@@ -74,7 +74,7 @@ public class StoragePackage : CSharpCodePackage
         );
 
         var ctorParam = new CSParameter("dbProviderFactory", new CSharpReferenceTechnicalType(false, "IDbProviderFactory", false));
-        ctor.Params.Add(ctorParam.Name, ctorParam);
+        ctor.AddParameter(ctorParam);
 
         clsStorageRegistry.AddConstructor(CSharpHelper.GenerateMethodKey(ctor), ctor);
 
@@ -85,7 +85,7 @@ public class StoragePackage : CSharpCodePackage
         //    Visibility = ElementVisibilityClassic.Private,
         //    IsStatic = true
         //};
-        //ctorStatic.BodyStrings.Add("_instance = new StorageRegistry();");
+        //ctorStatic.AddBodyString("_instance = new StorageRegistry();");
         //clsStorageRegistry.Constructors.Add(CSharpHelper.GenerateMethodKey(ctorStatic), ctorStatic);
 
         var initMethod = new CSMethod(
@@ -103,7 +103,7 @@ public class StoragePackage : CSharpCodePackage
         clsStorageRegistry.AddMethod(initMethod);
 
         var initMethodParam = new CSParameter("instance", new CSharpReferenceTechnicalType(false, "StorageRegistry", false));
-        initMethod.Params.Add(initMethodParam.Name, initMethodParam);
+        initMethod.AddParameter(initMethodParam);
 
         foreach (var cls in classDescriptors)
         {
@@ -125,7 +125,7 @@ public class StoragePackage : CSharpCodePackage
             clsStorageRegistry.AddField(field);
 
             // 2. Create storage in a constructor
-            ctor.BodyStrings.Add($"{fieldName} = new {storageClassName}(dbProviderFactory); {fieldName}.Init();");
+            ctor.AddBodyString($"{fieldName} = new {storageClassName}(dbProviderFactory); {fieldName}.Init();");
 
             // 3. Public property
             var prop = new CSProperty(
@@ -233,7 +233,7 @@ public class StoragePackage : CSharpCodePackage
         clsStorageRegistry.AddConstructor(CSharpHelper.GenerateMethodKey(ctor), ctor);
 
         var ctorParam = new CSParameter("dbProviderFactory", new CSharpReferenceTechnicalType(false, "IDbProviderFactory", false));
-        ctor.Params.Add(ctorParam.Name, ctorParam);
+        ctor.AddParameter(ctorParam);
 
         //var ctorStatic = new CSConstructor(clsStorageRegistry)
         //{
@@ -243,7 +243,7 @@ public class StoragePackage : CSharpCodePackage
         //    //AdditionalKeywords = "static"
         //    IsStatic = true
         //};
-        //ctorStatic.BodyStrings.Add("_instance = new StorageRegistry();");
+        //ctorStatic.AddBodyString("_instance = new StorageRegistry();");
         //clsStorageRegistry.Constructors.Add(CSharpHelper.GenerateMethodKey(ctorStatic), ctorStatic);
 
         var initMethod = new CSMethod(
@@ -261,7 +261,7 @@ public class StoragePackage : CSharpCodePackage
         clsStorageRegistry.AddMethod(initMethod);
 
         var initMethodParam = new CSParameter("instance", new CSharpReferenceTechnicalType(false, "StorageRegistry", false));
-        initMethod.Params.Add(initMethodParam.Name, initMethodParam);
+        initMethod.AddParameter(initMethodParam);
 
         foreach (var cls in classes)
         {
@@ -284,7 +284,7 @@ public class StoragePackage : CSharpCodePackage
             clsStorageRegistry.AddField(field);
 
             // 2. Create storage in a constructor
-            ctor.BodyStrings.Add(string.Format("{0} = new {1}(dbProviderFactory); {2}.Init();", fieldName, storageClassName, fieldName));
+            ctor.AddBodyString(string.Format("{0} = new {1}(dbProviderFactory); {2}.Init();", fieldName, storageClassName, fieldName));
 
             // 3. Public property
             var prop = new CSProperty(

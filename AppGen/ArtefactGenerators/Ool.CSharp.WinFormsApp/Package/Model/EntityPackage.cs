@@ -30,7 +30,7 @@ public class EntityPackage : CSharpCodePackage
 
             if (initVarString is not null)
             {
-                method.BodyStrings.Add(initVarString);
+                method.AddBodyString(initVarString);
             }
         }
     }
@@ -375,8 +375,8 @@ public class EntityPackage : CSharpCodePackage
     #region Clone method
     private static void GenerateCloneVariablesForMethod(EntityDefinition entityDef, CSMethod method)
     {
-        method.BodyStrings.Add(string.Format("{0} clone = new {1}();", method.Class.Name, method.Class.Name));
-        method.BodyStrings.Add("CloneBase(this, clone);");
+        method.AddBodyString(string.Format("{0} clone = new {1}();", method.Class.Name, method.Class.Name));
+        method.AddBodyString("CloneBase(this, clone);");
 
         foreach (var propDef in entityDef.PropertyDefinitions.Values)
         {
@@ -384,11 +384,11 @@ public class EntityPackage : CSharpCodePackage
 
             if (cloneVarString is not null)
             {
-                method.BodyStrings.Add(cloneVarString);
+                method.AddBodyString(cloneVarString);
             }
         }
 
-        method.BodyStrings.Add("return clone;");
+        method.AddBodyString("return clone;");
     }
 
     private static string? GenerateCloneVariableForProp(PropertyDefinition propDef)
@@ -434,14 +434,14 @@ public class EntityPackage : CSharpCodePackage
     #region Validate method
     private static void GenerateValidateForMethod(EntityDefinition entityDef, CSMethod method, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportNullableRefTypes)
     {
-        method.BodyStrings.Add("var baseResult = base.Validate();");
-        method.BodyStrings.Add("if (baseResult != null)");
-        method.BodyStrings.Add("    return baseResult;");
-        method.BodyStrings.Add(string.Empty);
-        method.BodyStrings.Add("baseResult = ValidateInner();");
-        method.BodyStrings.Add("if (baseResult != null)");
-        method.BodyStrings.Add("    return baseResult;");
-        method.BodyStrings.Add(string.Empty);
+        method.AddBodyString("var baseResult = base.Validate();");
+        method.AddBodyString("if (baseResult != null)");
+        method.AddBodyString("    return baseResult;");
+        method.AddBodyString(string.Empty);
+        method.AddBodyString("baseResult = ValidateInner();");
+        method.AddBodyString("if (baseResult != null)");
+        method.AddBodyString("    return baseResult;");
+        method.AddBodyString(string.Empty);
 
         var propValidateStrings = new List<string>();
 
@@ -454,13 +454,13 @@ public class EntityPackage : CSharpCodePackage
         {
             foreach (var str in propValidateStrings)
             {
-                method.BodyStrings.Add(str);
+                method.AddBodyString(str);
             }
 
-            method.BodyStrings.Add(string.Empty);
+            method.AddBodyString(string.Empty);
         }
 
-        method.BodyStrings.Add("return null;");
+        method.AddBodyString("return null;");
     }
 
     private static string[] GenerateValidatesStringsForPropDef(PropertyDefinition propDef, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage, bool supportNullableRefTypes)
@@ -683,7 +683,7 @@ public class EntityPackage : CSharpCodePackage
 
             foreach (var propDef in refProps)
             {
-                method.BodyStrings.Add(string.Format("_{0} = null;", NameHelper.NamesToCamelCase(propDef.Names)));
+                method.AddBodyString(string.Format("_{0} = null;", NameHelper.NamesToCamelCase(propDef.Names)));
             }
         }
     }
@@ -830,7 +830,7 @@ public class EntityPackage : CSharpCodePackage
 
         var gettingWOverrider = $"_overrider != null && _overrider.OverrideToString ? (_overrider.ToStringOverride()) : ({getting})";
 
-        method.BodyStrings.Add(gettingWOverrider + ";");
+        method.AddBodyString(gettingWOverrider + ";");
     }
 
     /// <summary>

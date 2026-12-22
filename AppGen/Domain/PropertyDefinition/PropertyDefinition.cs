@@ -1,5 +1,6 @@
 ﻿using System.Xml.Linq;
 using VkRadio.LowCode.AppGen.Domain.Names;
+using VkRadio.LowCode.AppGen.Domain.PropertyDefinition.ConcreteFunctionalTypes;
 using VkRadio.Patterns.Guards;
 
 namespace VkRadio.LowCode.AppGen.Domain.PropertyDefinition;
@@ -11,6 +12,8 @@ public class PropertyDefinition : IUniqueNamed, IPropertyDefinition
 {
     private readonly Dictionary<NaturalLanguageEnum, string> _names;
 
+    private readonly Dictionary<NaturalLanguageEnum, string> _namesOfSingleItemInTable;
+
     /// <summary>
     /// Unique identifier of a property definition
     /// </summary>
@@ -20,6 +23,10 @@ public class PropertyDefinition : IUniqueNamed, IPropertyDefinition
     /// Dictionary with property names
     /// </summary>
     public IReadOnlyDictionary<NaturalLanguageEnum, string> Names => _names.AsReadOnly();
+
+    public IReadOnlyDictionary<NaturalLanguageEnum, string> NamesOfSingleItemInTable => FunctionalType is IPFTTable
+        ? _namesOfSingleItemInTable.AsReadOnly()
+        : throw new InvalidOperationException($"{nameof(NamesOfSingleItemInTable)} not applicable to non-{nameof(IPFTTable)} property");
 
     /// <summary>
     /// Entity type definition that owns this property
@@ -96,6 +103,18 @@ public class PropertyDefinition : IUniqueNamed, IPropertyDefinition
         ListOrder = xelListOrder is not null
             ? ParseListOrderValue(xelListOrder.Value)
             : (ListOrderEnum?)null;
+
+        // 6. If it is a table property, fill the name dictionary for a single item of a table
+        if (FunctionalType is IPFTTable)
+        {
+            var singleItemNames = NameDictionary.LoadNamesFromContainingXElement(containingXel, singleItemMode: true);
+            NameDictionary.EnrichAndDepluralizeNames(singleItemNames, _names, FunctionalType.DefaultNames);
+            _namesOfSingleItemInTable = new Dictionary<NaturalLanguageEnum, string>(singleItemNames);
+        }
+        else
+        {
+            _namesOfSingleItemInTable = default!;
+        }
 
         // 7. Delayed linking of a property definition with a functional type
         FunctionalType.PropertyDefinition = this;

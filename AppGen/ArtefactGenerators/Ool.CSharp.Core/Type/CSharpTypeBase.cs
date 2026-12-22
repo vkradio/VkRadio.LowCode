@@ -23,7 +23,12 @@ public abstract class CSharpTypeBase : IFormattable
 
 public static class CSharpTypeExtensions
 {
-    public static CSharpTypeBase GetCSharpType(this PropertyDefinition propertyDefinition, bool supportNullableRefTypes, bool nonValueFieldsAlwaysNullable = false)
+    public static CSharpTypeBase GetCSharpType(
+        this IPropertyDefinition propertyDefinition,
+        bool supportNullableRefTypes,
+        bool nonValueFieldsAlwaysNullable = false,
+        string? protectReservedTypesWithNamespace = null
+    )
     {
         GuardRule.Forbid.Null(propertyDefinition, nameof(propertyDefinition));
 
@@ -35,7 +40,14 @@ public static class CSharpTypeExtensions
 
             if (!isTable)
             {
-                result = new CSharpReferenceDomainType(supportNullableRefTypes, entityDefinition.GetEntityClassName(), propertyDefinition.FunctionalType.Nullable || nonValueFieldsAlwaysNullable);
+                var entityClassName = entityDefinition.GetEntityClassName();
+
+                if (!string.IsNullOrEmpty(protectReservedTypesWithNamespace))
+                {
+                    entityClassName = entityClassName.ProtectReservedTypes(protectReservedTypesWithNamespace);
+                }
+
+                result = new CSharpReferenceDomainType(supportNullableRefTypes, entityClassName, propertyDefinition.FunctionalType.Nullable || nonValueFieldsAlwaysNullable);
             }
             else
             {

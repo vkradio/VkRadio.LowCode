@@ -65,10 +65,10 @@ public class ListsPackage : CSharpCodePackage
                 ElementVisibilityClassic.Public
             );
             cls.AddConstructor(CSharpHelper.GenerateMethodKey(ctor), ctor);
-            ctor.BodyStrings.Add("InitializeComponent();");
-            ctor.BodyStrings.Add(string.Empty);
-            ctor.BodyStrings.Add("DGV_ListProtected.Columns.AddRange(new DataGridViewColumn[]");
-            ctor.BodyStrings.Add("{");
+            ctor.AddBodyString("InitializeComponent();");
+            ctor.AddBodyString(string.Empty);
+            ctor.AddBodyString("DGV_ListProtected.Columns.AddRange(new DataGridViewColumn[]");
+            ctor.AddBodyString("{");
 
             // Default sort order
             bool reverseOrder;
@@ -88,7 +88,7 @@ public class ListsPackage : CSharpCodePackage
                 {
                     if (!isFirst)
                     {
-                        ctor.BodyStrings[ctor.BodyStrings.Count - 1] += ",";
+                        ctor.UpdateBodyString(ctor.BodyStrings.Count - 1, ctor.BodyStrings[ctor.BodyStrings.Count - 1] + ",");
                     }
 
                     isFirst = false;
@@ -154,16 +154,16 @@ public class ListsPackage : CSharpCodePackage
                         : $"{colWidth}";
                     #endregion
 
-                    ctor.BodyStrings.Add($"    new DataGridViewTextBoxColumn()");
-                    ctor.BodyStrings.Add($"    {{");
-                    ctor.BodyStrings.Add($"        DataPropertyName = \"{vf.Name}\",");
-                    ctor.BodyStrings.Add($"        HeaderText = \"{colCaption}\",");
-                    ctor.BodyStrings.Add($"        Name = \"COL_{NameHelper.NamesToPascalCase(propCorr.PropertyDefinition.Names)}\",");
-                    ctor.BodyStrings.Add($"        ReadOnly = true,");
-                    ctor.BodyStrings.Add($"        Visible = true,");
-                    ctor.BodyStrings.Add($"        Width = {colWidthExpression},");
-                    ctor.BodyStrings.Add($"        DisplayIndex = {index}");
-                    ctor.BodyStrings.Add($"    }}");
+                    ctor.AddBodyString($"    new DataGridViewTextBoxColumn()");
+                    ctor.AddBodyString($"    {{");
+                    ctor.AddBodyString($"        DataPropertyName = \"{vf.Name}\",");
+                    ctor.AddBodyString($"        HeaderText = \"{colCaption}\",");
+                    ctor.AddBodyString($"        Name = \"COL_{NameHelper.NamesToPascalCase(propCorr.PropertyDefinition.Names)}\",");
+                    ctor.AddBodyString($"        ReadOnly = true,");
+                    ctor.AddBodyString($"        Visible = true,");
+                    ctor.AddBodyString($"        Width = {colWidthExpression},");
+                    ctor.AddBodyString($"        DisplayIndex = {index}");
+                    ctor.AddBodyString($"    }}");
                     index++;
 
                     // Fill list of decimalPositions by values of number of symbols after comma, if a column contains a type PFTMoney (otherwise leave 0).
@@ -183,44 +183,44 @@ public class ListsPackage : CSharpCodePackage
                 }
             }
 
-            ctor.BodyStrings.Add("});");
-            ctor.BodyStrings.Add("for (int i = 1; i < DGV_ListProtected.Columns.Count; i++)");
-            ctor.BodyStrings.Add("    DGV_ListProtected.Columns[i].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;");
+            ctor.AddBodyString("});");
+            ctor.AddBodyString("for (int i = 1; i < DGV_ListProtected.Columns.Count; i++)");
+            ctor.AddBodyString("    DGV_ListProtected.Columns[i].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;");
 
             for (var i = 0; i < alignments.Count; i++)
             {
                 if (alignments[i] != ContentAlignment.Left)
                 {
-                    ctor.BodyStrings.Add($"DGV_ListProtected.Columns[{i + 1}].DefaultCellStyle.Alignment = DataGridViewContentAlignment.Middle{(alignments[i] == ContentAlignment.Center ? "Center" : "Right")};");
+                    ctor.AddBodyString($"DGV_ListProtected.Columns[{i + 1}].DefaultCellStyle.Alignment = DataGridViewContentAlignment.Middle{(alignments[i] == ContentAlignment.Center ? "Center" : "Right")};");
                 }
             }
 
             // Default sort order
             if (orderByPropertyIndex != -1)
             {
-                ctor.BodyStrings.Add(string.Empty);
-                ctor.BodyStrings.Add($"_defaultSortFieldIndex = {orderByPropertyIndex};");
+                ctor.AddBodyString(string.Empty);
+                ctor.AddBodyString($"_defaultSortFieldIndex = {orderByPropertyIndex};");
 
                 if (reverseOrder)
                 {
-                    ctor.BodyStrings.Add("_defaultSortAscending = false;");
+                    ctor.AddBodyString("_defaultSortAscending = false;");
                 }
             }
             #endregion
 
             #region Format some values
-            ctor.BodyStrings.Add(string.Empty);
-            ctor.BodyStrings.Add("_decimalIntPositions = new int[]");
-            ctor.BodyStrings.Add("{");
+            ctor.AddBodyString(string.Empty);
+            ctor.AddBodyString("_decimalIntPositions = new int[]");
+            ctor.AddBodyString("{");
 
             for (var i = 0; i < intDecimals.Count; i++)
             {
-                ctor.BodyStrings.Add("    " + intDecimals[i].ToString() + (i != intDecimals.Count - 1 ? "," : string.Empty));
+                ctor.AddBodyString("    " + intDecimals[i].ToString() + (i != intDecimals.Count - 1 ? "," : string.Empty));
             }
 
-            ctor.BodyStrings.Add("};");
-            ctor.BodyStrings.Add(string.Empty);
-            ctor.BodyStrings.Add("DGV_ListProtected.CellFormatting += new DataGridViewCellFormattingEventHandler(DGV_ListProtected_CellFormatting);");
+            ctor.AddBodyString("};");
+            ctor.AddBodyString(string.Empty);
+            ctor.AddBodyString("DGV_ListProtected.CellFormatting += new DataGridViewCellFormattingEventHandler(DGV_ListProtected_CellFormatting);");
 
             var intType = "int"; // ((ArtefactGeneratorCSharpClassic)in_parentPackage.ParentPackage.ParentPackage.ArtefactGenerationTarget.Generator).Target.IsDependantOnSQLite ? "long" : "int";
             string yesText, noText;
@@ -275,8 +275,8 @@ public class ListsPackage : CSharpCodePackage
             );
             var param1 = new CSParameter("sender", new CSharpReferenceTechnicalType(supportNullableRefTypes, TypeEnum.Object, true));
             var param2 = new CSParameter("e", new CSharpReferenceTechnicalType(false, "DataGridViewCellFormattingEventArgs", false));
-            methodFormatter.Params.Add(param1.Name, param1);
-            methodFormatter.Params.Add(param2.Name, param2);
+            methodFormatter.AddParameter(param1);
+            methodFormatter.AddParameter(param2);
             cls.AddMethod(CSharpHelper.GenerateMethodKey(methodFormatter), methodFormatter);
             #endregion
             #endregion
