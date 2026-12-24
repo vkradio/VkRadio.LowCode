@@ -7,7 +7,7 @@ public class TablePropertyToDeleteField : CSClassField
     public TablePropertyToDeleteField(TablePropertyField field)
         : base(
             field.Type,
-            $"{field.Name}ToDelete",
+            $"{field.PropertyDefinition.GetFieldNameToDelete()}",
             null,
             null,
             field.Visibility,

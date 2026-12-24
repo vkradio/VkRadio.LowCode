@@ -27,7 +27,7 @@ public class NormalPublicProperty : CSProperty
         if (propertyDefinition is IPFTTable)
         {
             var field = tablePropertyFields.First(x => x == propertyDefinition);
-            var type = new CSharpReferenceTechnicalType(true, $"IReadOnlyCollection<{field.EntityName.ProtectReservedTypes()}>", false);
+            var type = new CSharpReferenceTechnicalType(true, $"IReadOnlyCollection<{field.PropertyDefinition.GetEntityName()!.ProtectReservedTypes()}>", false);
             return type;
         }
         else

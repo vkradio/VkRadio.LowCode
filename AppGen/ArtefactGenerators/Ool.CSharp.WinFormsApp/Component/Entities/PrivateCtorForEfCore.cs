@@ -15,7 +15,7 @@ public class PrivateCtorForEfCore : CSConstructor
                 ? "Закрытый конструктор (требуется для EF Core)"
                 : "Private constructor (required for EF Core)"
             ),
-            ElementVisibilityClassic.Public,
+            ElementVisibilityClassic.Private,
             null,
             null,
             null,

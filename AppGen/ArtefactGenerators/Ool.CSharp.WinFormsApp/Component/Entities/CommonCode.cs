@@ -51,8 +51,6 @@ public static class CommonCode
             return assignment;
         });
 
-    public static string GetFieldName(IPropertyDefinition propertyDefinition) => $"_{NameHelper.NamesToCamelCase(propertyDefinition.Names)}";
-
     public static string GetSingleItemOfTablePropertyName(IPropertyDefinition propertyDefinition, bool capitalizeFirstLetter = true)
     {
         if (propertyDefinition is not IPFTTable)
