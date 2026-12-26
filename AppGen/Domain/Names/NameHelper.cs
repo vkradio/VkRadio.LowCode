@@ -231,7 +231,7 @@ public static class NameHelper
     /// </summary>
     /// <param name="stringValue"></param>
     /// <returns></returns>
-    public static string EncodeCSharpText(string stringValue) => stringValue.Replace("\"", "\\\"");
+    public static string EncodeCSharpText(this string stringValue) => stringValue.Replace("\"", "\\\"");
 
     /// <summary>
     /// Filling a string with escapes such that they are represented a valid XML tag value

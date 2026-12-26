@@ -25,4 +25,6 @@ public interface IPropertyDefinition : IUniqueNamed
     public IReadOnlyDictionary<NaturalLanguageEnum, string> NamesOfSingleItemInTable { get; }
 
     void EnrichNames(IReadOnlyDictionary<NaturalLanguageEnum, string> nameSource);
+
+    object? DefaultValue { get; }
 }
