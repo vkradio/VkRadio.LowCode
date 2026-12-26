@@ -22,7 +22,7 @@ public class FKProperty : CSProperty
             new CSPropertySetterDefault(ElementVisibilityClassic.Private),
             new XmlComment((languageForComment == NaturalLanguageEnum.Ru ? "Внешний ключ на " : "Foreign Key to ") + NameHelper.GetLocalNameUpperCase(propertyDefinition.Names, languageForComment)),
             null,
-            new CSharpValueType(TypeEnum.Guid, true),
+            new CSharpValueType(TypeEnum.Guid, propertyDefinition.FunctionalType.Nullable),
             null
         )
     {

@@ -36,14 +36,26 @@ public class CSMethod : AbstClassNS.Method
         AdditionalKeywords = additionalKeywords;
     }
 
-    protected virtual string GenerateMethodParamsString() => string.Join(", ", Params
-        .Values
-        .Cast<CSParameter>()
-        .Select(x => x.ToString()));
-
-    protected virtual string GenerateMethodNameString(IComponentGenerationContext? generationContext)
+    protected virtual IEnumerable<string> GenerateMethodParamsStrings()
     {
-        var methodParams = GenerateMethodParamsString();
+        var paramStrings = Params
+            .Values
+            .Cast<CSParameter>()
+            .Select(x => x.ToString());
+
+        if (Params.Count > 4)
+        {
+            return paramStrings;
+        }
+        else
+        {
+            return [string.Join(", ", paramStrings)];
+        }
+    }
+
+    protected virtual IEnumerable<string> GenerateMethodNameStrings(IComponentGenerationContext? generationContext)
+    {
+        var methodParams = GenerateMethodParamsStrings().ToList();
 
         var addKeywords = string.Empty;
 
@@ -57,17 +69,31 @@ public class CSMethod : AbstClassNS.Method
             addKeywords += AdditionalKeywords + " ";
         }
 
-        var methodNameString = string.Format(
-            "{0}{1}{2}{3} {4}({5})",
-            TabChars,
-            Visibility.Value != ElementVisibilityEnum.Private ? Visibility.ToString() + " " : string.Empty,
-            addKeywords,
-            ReturnType,
-            Name,
-            methodParams
-        );
+        var methodNameStrings = new List<string>
+        {
+            string.Format(
+                "{0}{1}{2}{3} {4}(",
+                TabChars,
+                Visibility.Value != ElementVisibilityEnum.Private ? Visibility.ToString() + " " : string.Empty,
+                addKeywords,
+                ReturnType,
+                Name
+            )
+        };
 
-        return methodNameString;
+        if (methodParams.Count <= 1)
+        {
+            methodNameStrings[0] += string.Format("{0})", methodParams.FirstOrDefault());
+        }
+        else
+        {
+            methodNameStrings.AddRange(methodParams
+                .Select((x, i) => $"{TabChars}{TabChars}{x}{((i == methodParams.Count - 1) ? string.Empty : ",")}")
+            );
+            methodNameStrings.Add($"{TabChars})");
+        }
+
+        return methodNameStrings;
     }
 
     public new CSClass Class { get => (CSClass)base.Class; protected set => base.Class = value; }
@@ -80,11 +106,11 @@ public class CSMethod : AbstClassNS.Method
     {
         var text = new List<string>();
 
-        var methodNameString = GenerateMethodNameString(generationContext);
+        var methodNameStrings = GenerateMethodNameStrings(generationContext);
         
         if (!HintSingleLineBody)
         {
-            text.Add(methodNameString);
+            text.AddRange(methodNameStrings);
             text.Add(TabChars + "{");
 
             foreach (var str in BodyStrings)
@@ -103,7 +129,7 @@ public class CSMethod : AbstClassNS.Method
         }
         else
         {
-            text.Add(methodNameString + " => " + string.Join(" ", BodyStrings));
+            text.Add(methodNameStrings + " => " + string.Join(" ", BodyStrings));
         }
 
         return [.. text];

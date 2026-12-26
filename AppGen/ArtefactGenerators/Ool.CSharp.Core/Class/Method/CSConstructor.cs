@@ -30,9 +30,9 @@ public class CSConstructor : CSMethod
         BaseText = baseText;
     }
 
-    protected override string GenerateMethodNameString(IComponentGenerationContext? generationContext)
+    protected override IEnumerable<string> GenerateMethodNameStrings(IComponentGenerationContext? generationContext)
     {
-        var methodParams = GenerateMethodParamsString();
+        var methodParams = GenerateMethodParamsStrings().ToList();
 
         var firstWords = new List<string>();
 
@@ -59,15 +59,28 @@ public class CSConstructor : CSMethod
             addKeywords += "static ";
         }
 
-        var methodNameString = string.Format(
-            "{0}{1}({2}){3}",
-            CSharpHelper.C_TAB,
-            firstWordsLine,
-            methodParams,
-            string.IsNullOrEmpty(BaseText) ? string.Empty : (" " + BaseText)
-        );
+        var methodNameStrings = new List<string>
+        {
+            string.Format(
+                "{0}{1}(",
+                CSharpHelper.C_TAB,
+                firstWordsLine
+            )
+        };
 
-        return methodNameString;
+        if (methodParams.Count <= 1)
+        {
+            methodParams[0] += string.Format("{0}){1}", methodParams.FirstOrDefault(), string.IsNullOrEmpty(BaseText) ? string.Empty : (" " + BaseText));
+        }
+        else
+        {
+            methodNameStrings.AddRange(methodParams
+                .Select((x, i) => $"{TabChars}{TabChars}{x}{((i == methodParams.Count - 1) ? string.Empty : ",")}")
+            );
+            methodNameStrings.Add($"{TabChars}){(string.IsNullOrEmpty(BaseText) ? string.Empty : (" " + BaseText))}");
+        }
+
+        return methodNameStrings;
     }
 
     protected override string[] GenerateTextConcrete(IComponentGenerationContext? generationContext)

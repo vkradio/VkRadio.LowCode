@@ -45,6 +45,14 @@ public static class CommonCode
             {
                 rightPart = $"GuardRule.Forbid.NullOrEmpty({paramName}, nameof({paramName}))";
             }
+            else if (propDef.FunctionalType is PFTDateTime)
+            {
+                rightPart = $"GuardRule.Allow.SqlDateRange({paramName}, nameof({paramName}))";
+            }
+            else if (propDef.FunctionalType is PFTMoney or PFTQuantity)
+            {
+                rightPart = $"GuardRule.Forbid.Negative({paramName}, nameof({paramName}))";
+            }
 
             var assignment = $"{propName} = {rightPart};";
 

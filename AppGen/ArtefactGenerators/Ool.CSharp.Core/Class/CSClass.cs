@@ -103,9 +103,9 @@ public class CSClass : AbstClassNS.Class
 
         var textEmbeddedClass = new List<string>();
 
-        if (EmbeddedClassPredefined != null)
+        if (EmbeddedClassPredefined is not null && BelongsToRegion(regionName, EmbeddedClassPredefined))
         {
-            textEmbeddedClass.AddRange(EmbeddedClassPredefined.GenerateText(generationContext));
+            textEmbeddedClass.AddRange(EmbeddedClassPredefined.GenerateText(generationContext).Select(x => $"{(!string.IsNullOrEmpty(x) ? CSharpHelper.C_TAB : string.Empty)}{x}"));
         }
 
         var textFields = new List<string>();
@@ -237,14 +237,14 @@ public class CSClass : AbstClassNS.Class
         {
             if (!string.IsNullOrEmpty(region) && !region.StartsWith(C_EMPTY_REGION_NAME))
             {
-                text.Add($"#region {region}");
+                text.Add($"{CSharpHelper.C_TAB}#region {region}");
             }
 
             text.AddRange(GenerateClassBodyLinesForRegion(region, generationContext));
 
             if (!string.IsNullOrEmpty(region) && !region.StartsWith(C_EMPTY_REGION_NAME))
             {
-                text.Add("#endregion");
+                text.Add($"{CSharpHelper.C_TAB}#endregion");
             }
 
             text.Add(string.Empty);
