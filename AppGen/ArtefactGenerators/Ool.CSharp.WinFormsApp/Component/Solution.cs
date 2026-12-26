@@ -60,6 +60,13 @@ public class Solution : ComponentWPredefinedCode
         _predefinedCode.AddRange(generator.LibsParams.GenerateSolutionProjectsEntryLines(rootPackage.FullPath));
         _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{SolutionNameWOExtention(rootPackage)}_base\", \"base\\{SolutionNameWOExtention(rootPackage)}_base.csproj\", \"{{{rootPackage.BaseProject.ProjectGuid.ToString().ToUpper()}}}\"");
         _predefinedCode.Add($"EndProject");
+
+        if (rootPackage.InfrastructureProject is not null)
+        {
+            _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{SolutionNameWOExtention(rootPackage)}_base.Infrastructure\", \"infrastructure\\{SolutionNameWOExtention(rootPackage)}_base.Infrastructure.csproj\", \"{{{rootPackage.InfrastructureProject.ProjectGuid.ToString().ToUpper()}}}\"");
+            _predefinedCode.Add($"EndProject");
+        }
+
         _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{SolutionNameWOExtention(rootPackage)}_extension\", \"extension\\{SolutionNameWOExtention(rootPackage)}_extension.csproj\", \"{{{rootPackage.ExtensionProject.ProjectGuid.ToString().ToUpper()}}}\"");
         _predefinedCode.Add($"EndProject");
         _predefinedCode.Add($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{SolutionNameWOExtention(rootPackage)}_launcher\", \"launcher\\{SolutionNameWOExtention(rootPackage)}_launcher.csproj\", \"{{{rootPackage.LauncherProject.ProjectGuid.ToString().ToUpper()}}}\"");
@@ -72,6 +79,12 @@ public class Solution : ComponentWPredefinedCode
         _predefinedCode.Add($"\tGlobalSection(ProjectConfigurationPlatforms) = postSolution");
         _predefinedCode.AddRange(generator.LibsParams.GenerateSolutionProjectsConfigBatchLines(GetConfigBatch));
         _predefinedCode.AddRange(GetConfigBatch(rootPackage.BaseProject.ProjectGuid));
+
+        if (rootPackage.InfrastructureProject is not null)
+        {
+            _predefinedCode.AddRange(GetConfigBatch(rootPackage.InfrastructureProject.ProjectGuid));
+        }
+
         _predefinedCode.AddRange(GetConfigBatch(rootPackage.ExtensionProject.ProjectGuid));
         _predefinedCode.AddRange(GetConfigBatch(rootPackage.LauncherProject.ProjectGuid));
         _predefinedCode.Add($"\tEndGlobalSection");

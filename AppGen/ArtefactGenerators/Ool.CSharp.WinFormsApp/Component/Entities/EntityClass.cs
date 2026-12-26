@@ -57,7 +57,7 @@ public class EntityClass : CSClass
 
         // 2.3. Private constructor for EF Core
         var privateEfCoreCtor = new PrivateCtorForEfCore(this, entityDefinition, languageForComments);
-        AddConstructor(privateEfCoreCtor);
+        AddConstructor(CSharpHelper.GenerateMethodKey(privateEfCoreCtor), privateEfCoreCtor);
 
         var objectsForRegion = tablePropFields
             .Cast<object>()

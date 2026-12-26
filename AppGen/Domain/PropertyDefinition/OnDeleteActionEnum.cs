@@ -8,7 +8,7 @@ public enum OnDeleteActionEnum
     /// <summary>
     /// Do nothing, leave a &quot;gap&quot;
     /// </summary>
-    Ingnore,
+    Ignore,
     /// <summary>
     /// Deletion is impossible
     /// </summary>

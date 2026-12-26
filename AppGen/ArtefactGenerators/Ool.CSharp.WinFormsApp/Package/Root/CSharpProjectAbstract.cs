@@ -13,11 +13,11 @@ public abstract class CSharpProjectAbstract : PackNS.Package
         RootNamespace = $"{NameHelper.NameToUnderscoreSeparatedName(solution.DomainModel.Names)}_{_name}";
     }
 
-    public Guid ProjectGuid { get; private set; }
+    public Guid ProjectGuid { get; protected set; }
 
     public ProjectFile? ProjectFile { get; protected set; }
 
     public PropertiesPackageAbstract? PropertiesPackage { get; protected set; }
 
-    public string RootNamespace { get; private set; }
+    public string RootNamespace { get; protected set; }
 }

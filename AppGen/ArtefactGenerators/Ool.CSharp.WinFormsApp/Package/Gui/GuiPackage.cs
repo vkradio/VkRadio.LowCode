@@ -34,7 +34,7 @@ public class GuiPackage : CSharpCodePackage
         _subpackages.Add(_listsPackage.Name, _listsPackage);
 
         #region UiRegistry.cs component
-        var uiRegistryComp = new CSComponentWMainClass(ParentPackage.RootNamespace, this, "UiRegistry.cs");
+        var uiRegistryComp = new CSComponentWMainClass(this, "UiRegistry.cs");
         var userUsings = new string[] { "VkRadio.LowCode.Libs.Gui.WinForms", string.Format("{0}.Gui.Launchers", ParentPackage.RootNamespace) }.OrderBy(x => x);
 
         foreach (var uu in userUsings)

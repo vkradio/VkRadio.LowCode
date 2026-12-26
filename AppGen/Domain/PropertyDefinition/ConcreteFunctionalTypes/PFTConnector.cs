@@ -11,7 +11,7 @@ public class PFTConnector : PFTDependentLink
 
     protected override void SetDefaultOnDeleteAction()
     {
-        OnDeleteAction = OnDeleteActionEnum.Ingnore;
+        OnDeleteAction = OnDeleteActionEnum.Ignore;
     }
 
     public override string StringCode => C_STRING_CODE;

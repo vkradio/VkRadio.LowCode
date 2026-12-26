@@ -72,19 +72,19 @@ public class CSClass : AbstClassNS.Class
 
     protected override string[] GenerateClassHeader(IComponentGenerationContext? generationContext)
     {
+        var fileScopedNamespace = generationContext is ModernComponentGenerationContext genContext && genContext.FileScopedNamespace;
+
         var text = new List<string>();
 
         var classNameString = $"public{(Partial ? " partial" : string.Empty)} class {Name}";
 
         if (!string.IsNullOrEmpty(InheritsFrom))
         {
-            classNameString += ": " + InheritsFrom;
+            classNameString += $"{(fileScopedNamespace ? " " : string.Empty)}: {InheritsFrom}";
         }
 
         text.Add(classNameString);
         text.Add("{");
-
-        var fileScopedNamespace = generationContext is ModernComponentGenerationContext genContext && genContext.FileScopedNamespace;
 
         if (!fileScopedNamespace)
         {

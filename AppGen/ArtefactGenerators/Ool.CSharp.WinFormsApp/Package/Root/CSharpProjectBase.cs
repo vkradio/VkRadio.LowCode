@@ -26,6 +26,12 @@ public class CSharpProjectBase : CSharpProjectAbstract
         GuiPackage = new GuiPackage(this, preferNaturalLanguageForComments, uiLanguage, supportHiDpi);
         _subpackages.Add(GuiPackage.Name, GuiPackage);
 
+        if (solution.Generator.SupportEfCore)
+        {
+            EntitiesPackage = new EntitiesPackage(this, preferNaturalLanguageForComments, uiLanguage);
+            _subpackages.Add(EntitiesPackage.Name, EntitiesPackage);
+        }
+
         ProjectFile = solution.Generator.ProjectFileInModernSdkStyle
             ? new ProjectFileBaseSdkStyleFormat(this)
             : new ProjectFileBaseLegacyFormat(this);
@@ -39,4 +45,6 @@ public class CSharpProjectBase : CSharpProjectAbstract
     public ModelPackage ModelPackage { get; private set; }
 
     public GuiPackage GuiPackage { get; private set; }
+
+    public EntitiesPackage? EntitiesPackage { get; private set; }
 }

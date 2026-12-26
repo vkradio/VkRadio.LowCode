@@ -19,7 +19,7 @@ public class ElementVisibilityClassic : ElementVisibilityAbstract
         Public = new() { Value = ElementVisibilityEnum.Public };
     }
 
-    public new string ToString()
+    public override string ToString()
     {
         var result = _value switch
         {

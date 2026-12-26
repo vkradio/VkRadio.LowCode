@@ -13,7 +13,7 @@ public class ExpressionBodyGetter : ICSPropertyGetterOrSetter
         GuardRule.Forbid.Null(propertyDefinition, nameof(propertyDefinition));
         GuardRule.Forbid.NullOrEmpty(tablePropertyFields, nameof(tablePropertyFields));
 
-        var field = tablePropertyFields.FirstOrDefault(x => x == propertyDefinition)
+        var field = tablePropertyFields.FirstOrDefault(x => x.PropertyDefinition.Id == propertyDefinition.Id)
             ?? throw new ArgumentException($"{nameof(propertyDefinition)} not found in {tablePropertyFields}", nameof(tablePropertyFields));
 
         _fieldName = field.Name;

@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component.Infrastructure;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Package.Root;
 using VkRadio.LowCode.AppGen.Domain.Names;
@@ -22,6 +23,8 @@ public class DataPackage : CSharpCodePackage
         AppDbContextComponent = new AppDbContextComponent(parentPackage.ParentPackage.DomainModel, this, preferNaturalLanguageForComments, uiLanguage);
 
         _components.Add(AppDbContextComponent.Name, AppDbContextComponent);
+
+        ComponentGenerationContext = new ModernComponentGenerationContext(fileScopedNamespace: true);
     }
 
     public ConfigPackage ConfigPackage { get; private set; }

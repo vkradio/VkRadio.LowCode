@@ -226,7 +226,7 @@ public abstract class DBSchemaDomainModel
 
                     var dependentLink = propCorr.PropertyDefinition.FunctionalType as PFTDependentLink;
 
-                    if (dependentLink is not null && dependentLink.OnDeleteAction != OnDeleteActionEnum.Ingnore)
+                    if (dependentLink is not null && dependentLink.OnDeleteAction != OnDeleteActionEnum.Ignore)
                     {
                         var fkConstraint = new ForeignKeyConstraint(
                             corr.Table.Name,

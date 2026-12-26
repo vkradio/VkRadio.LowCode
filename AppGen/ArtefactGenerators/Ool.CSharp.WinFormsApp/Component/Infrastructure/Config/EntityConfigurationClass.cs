@@ -9,11 +9,11 @@ public class EntityConfigurationClass : CSClass
 {
     public EntityConfigurationClass(EntityConfigurationComponent component, EntityDefinition entityDefinition, NaturalLanguageEnum languageForComments)
         : base(
-            entityDefinition.GetEntityName(),
+            $"{entityDefinition.GetEntityName()}Configuration",
             component,
             null,
             $"IEntityTypeConfiguration<{entityDefinition.GetEntityName()}>",
-            true
+            false
         )
     {
         var configureMethod = new ConfigureMethod(this, entityDefinition, component.Package.ParentPackage.ParentPackage.ParentPackage.Generator);

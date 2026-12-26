@@ -89,8 +89,6 @@ public class CSComponent : CompNS.Component
             text.Add("}");
         }
 
-        text.Add(string.Empty);
-
         using var sw = new StreamWriter(FullPath, false, new UTF8Encoding(true));
 
         foreach (var str in text)

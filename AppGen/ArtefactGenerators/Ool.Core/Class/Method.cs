@@ -111,7 +111,7 @@ public abstract class Method
     public void AddBodyString(string textLine) => _bodyStrings.Add(textLine ?? string.Empty);
 
     public void UpdateBodyString(int index, string newValue) =>
-        _bodyStrings[GuardRule.Allow.Range(0, _bodyStrings.Count - 1, index, $"{nameof(index)} is out of range", nameof(index))] = newValue ?? string.Empty;
+        _bodyStrings[GuardRule.Allow.Range(index, 0, _bodyStrings.Count - 1, $"{nameof(index)} is out of range", nameof(index))] = newValue ?? string.Empty;
 
     public void AddBodyStrings(IEnumerable<string> textLines) => _bodyStrings.AddRange(textLines ?? Enumerable.Empty<string>());
 }

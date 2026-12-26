@@ -20,7 +20,7 @@ public abstract class PFTDependentLink : PFTLink
         {
             OnDeleteAction = xel.Value switch
             {
-                "ignore" => OnDeleteActionEnum.Ingnore,
+                "ignore" => OnDeleteActionEnum.Ignore,
 
                 "delete" => OnDeleteActionEnum.Delete,
 

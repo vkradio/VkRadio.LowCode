@@ -89,7 +89,14 @@ public class CSMethod : AbstClassNS.Method
 
             foreach (var str in BodyStrings)
             {
-                text.Add(TabChars + TabChars + str);
+                if (!string.IsNullOrEmpty(str))
+                {
+                    text.Add(TabChars + TabChars + str);
+                }
+                else
+                {
+                    text.Add(string.Empty);
+                }
             }
 
             text.Add(TabChars + "}");

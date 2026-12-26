@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Component.Infrastructure.Config;
 using VkRadio.LowCode.AppGen.Domain.Names;
 
@@ -16,6 +17,8 @@ public class ConfigPackage : CSharpCodePackage
             var configComponent = new EntityConfigurationComponent(this, entityDef);
             AddComponent(configComponent);
         }
+
+        ComponentGenerationContext = new ModernComponentGenerationContext(fileScopedNamespace: true);
     }
 
     public new DataPackage ParentPackage => (DataPackage)(base.ParentPackage ?? throw new InvalidOperationException($"{nameof(base.ParentPackage)} not set"));

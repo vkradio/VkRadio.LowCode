@@ -14,7 +14,7 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 
 public class AppDbContextComponent : CSComponentWMainClass
 {
-    private static string GenerateClassName(DataPackage dataPackage) => $"{dataPackage.ParentPackage.ParentPackage.Name}DbContext";
+    private static string GenerateClassName(DataPackage dataPackage) => $"{NameHelper.NamesToPascalCase(dataPackage.ParentPackage.ParentPackage.DomainModel.Names)}DbContext";
 
     public AppDbContextComponent(DomainModel domainModel, DataPackage package, NaturalLanguageEnum preferNaturalLanguageForComments, NaturalLanguageEnum uiLanguage)
         : base(package, $"{GenerateClassName(package)}.cs")

@@ -29,7 +29,7 @@ public static class EfCoreUtils
 
                 bool defaultValueBool = (propertyDefinition.DefaultValue as bool? ?? propertyDefinition.FunctionalType.DefaultValue as bool?)!.Value;
 
-                return defaultValueBool.ToString();
+                return defaultValueBool.ToString().ToLower();
 
             case PFTDateTime:
 
@@ -70,6 +70,12 @@ public static class EfCoreUtils
                 {
                     return $"new Guid(\"{defaultValueGuid.FixedValue}\")";
                 }
+
+            case PFTInteger:
+
+                int defaultValueInt = (propertyDefinition.DefaultValue as int? ?? propertyDefinition.FunctionalType.DefaultValue as int?)!.Value;
+
+                return defaultValueInt.ToString(CultureInfo.InvariantCulture);
 
             case PFTDecimal:
 
@@ -147,7 +153,7 @@ public static class EfCoreUtils
     {
         OnDeleteActionEnum.Delete => "Cascade",
         OnDeleteActionEnum.CannotDelete => "Restrict",
-        OnDeleteActionEnum.Ingnore => "NoAction",
+        OnDeleteActionEnum.Ignore => "NoAction",
         OnDeleteActionEnum.ResetToDefault => "SetDefault",
         OnDeleteActionEnum.ResetToNull => "SetNull",
         _ => throw new GeneratorException($"Unsupported {nameof(propertyFunctionalType.OnDeleteAction)}: {propertyFunctionalType.OnDeleteAction}")

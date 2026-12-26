@@ -25,7 +25,7 @@ public class EntityRepositoryClass : CSClass
             this,
             null,
             ElementVisibilityClassic.Public,
-            "base(dbContextFactory)",
+            ": base(dbContextFactory)",
             [],
             [new CSParameter("dbContextFactory", new CSharpReferenceTechnicalType(true, "IDbContextFactory<DbContext>", false))],
             false,
