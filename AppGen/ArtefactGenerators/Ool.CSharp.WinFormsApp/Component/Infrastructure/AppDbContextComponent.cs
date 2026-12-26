@@ -25,6 +25,7 @@ public class AppDbContextComponent : CSComponentWMainClass
 
         _systemUsings.Add("Microsoft.EntityFrameworkCore");
         _systemUsings.Add($"{package.ParentPackage.ParentPackage.BaseProject.RootNamespace}.Entities");
+        _systemUsings.Add("System");
         _systemUsings.Add("System.Reflection");
 
         var mainClass = new CSClass(
@@ -66,6 +67,23 @@ public class AppDbContextComponent : CSComponentWMainClass
         );
         mainClass.AddMethod(methodOnModelCreating);
 
+        var methodConfigureConventions = new CSMethod(
+            mainClass,
+            "ConfigureConventions",
+            null,
+            ElementVisibilityClassic.Protected,
+            null,
+            "override",
+            [
+                "configurationBuilder.Properties<decimal>().HavePrecision(10, 2);",
+                "configurationBuilder.Properties<DateTime>().HaveColumnType(\"datetime\");"
+            ],
+            [new CSParameter("configurationBuilder", new CSharpReferenceTechnicalType(true, "ModelConfigurationBuilder", false))],
+            false,
+            false
+        );
+        mainClass.AddMethod(methodConfigureConventions);
+
         foreach (var entityName in domainModel
             .AllEntityDefinitions
             .Values
@@ -85,6 +103,7 @@ public class AppDbContextComponent : CSComponentWMainClass
                 new CSharpReferenceTechnicalType(true, $"DbSet<{entityName.ProtectReservedTypes()}>", false),
                 "default!"
             );
+            mainClass.AddProperty(dbSetProperty);
         }
     }
 }

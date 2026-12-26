@@ -16,6 +16,8 @@ public static class EntitiyPartsBuilder
 
     public static string GetEntityName(this EntityDefinition entityDefinition) => GuardRule.Forbid.Null(entityDefinition, nameof(entityDefinition)).GetEntityClassName();
 
+    public static string GetRepositoryName(this EntityDefinition entityDefinition) => $"{GetEntityName(entityDefinition)}Repository";
+
     public static string GetEntityNameInNaturalLang(this EntityDefinition entityDefinition, NaturalLanguageEnum naturalLanguage, bool capitalizeFirst = true) => entityDefinition.Names.GetNameInNaturalLang(naturalLanguage, capitalizeFirst);
 
     public static string? GetEntityName(this IPropertyDefinition propertyDefinition, bool returnNullIfNotApplicable = false) => GuardRule.Forbid.Null(propertyDefinition, nameof(propertyDefinition)).GetEntityClassName(returnNullIfNotApplicable);
