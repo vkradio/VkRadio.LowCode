@@ -11,6 +11,7 @@ public class EntityConfigurationComponent : CSComponentWMainClass
     {
         AddSystemUsing("Microsoft.EntityFrameworkCore");
         AddSystemUsing("Microsoft.EntityFrameworkCore.Metadata.Builders");
+        AddSystemUsing("System");
         AddSystemUsing($"{package.ParentPackage.ParentPackage.ParentPackage.BaseProject.RootNamespace}.Entities");
 
         var configClass = new EntityConfigurationClass(this, entityDefinition, package.ParentPackage.ParentPackage.ParentPackage.Generator.PreferNaturalLanguageForComments);

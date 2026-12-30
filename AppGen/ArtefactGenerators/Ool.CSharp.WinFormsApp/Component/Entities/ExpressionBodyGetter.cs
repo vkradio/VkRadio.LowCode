@@ -21,5 +21,5 @@ public class ExpressionBodyGetter : ICSPropertyGetterOrSetter
 
     public bool SingleLine => true;
 
-    public IEnumerable<string> GenerateText() => [$" => {_fieldName}.AsReadOnly();"];
+    public IEnumerable<string> GenerateText() => [$"=> {_fieldName}.AsReadOnly();"];
 }

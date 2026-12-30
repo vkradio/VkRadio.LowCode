@@ -1,4 +1,5 @@
 ﻿using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.Core;
+using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Method;
 using VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.Core.Class.Property;
@@ -26,6 +27,7 @@ public class AppDbContextComponent : CSComponentWMainClass
         _systemUsings.Add("Microsoft.EntityFrameworkCore");
         _systemUsings.Add($"{package.ParentPackage.ParentPackage.BaseProject.RootNamespace}.Entities");
         _systemUsings.Add("System");
+        _systemUsings.Add("System.Linq");
         _systemUsings.Add("System.Reflection");
 
         var mainClass = new CSClass(
@@ -59,13 +61,78 @@ public class AppDbContextComponent : CSComponentWMainClass
             [
                 "base.OnModelCreating(modelBuilder);",
                 string.Empty,
-                "modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());"
+                "modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());",
+                string.Empty,
+                "SanitizeSqlServerCascadePaths(modelBuilder);",
+                "ConfigureCollectionBackingFields(modelBuilder);"
             ],
             [new CSParameter("modelBuilder", new CSharpReferenceTechnicalType(true, "ModelBuilder", false))],
             false,
             false
         );
         mainClass.AddMethod(methodOnModelCreating);
+
+        var methodSanitizeSqlServerCascadePaths = new CSMethod(
+            mainClass,
+            "SanitizeSqlServerCascadePaths",
+            null,
+            ElementVisibilityClassic.Private,
+            null,
+            null,
+            [
+                "var cascadingBehaviors = new[] { DeleteBehavior.Cascade, DeleteBehavior.SetNull };",
+                string.Empty,
+                "foreach (var entityType in modelBuilder.Model.GetEntityTypes())",
+                "{",
+                $"{CSharpHelper.C_TAB}// Group cascading FKs on this table by their target (principal) table",
+                $"{CSharpHelper.C_TAB}var cascadingFksByPrincipal = entityType.GetForeignKeys()",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}.Where(fk => cascadingBehaviors.Contains(fk.DeleteBehavior))",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}.GroupBy(fk => fk.PrincipalEntityType);",
+                string.Empty,
+                $"{CSharpHelper.C_TAB}foreach (var group in cascadingFksByPrincipal)",
+                $"{CSharpHelper.C_TAB}{{",
+
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}var isSelfReferencing = group.Key == entityType;",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}var hasMultiplePathsToSamePrincipal = group.Count() > 1;",
+                string.Empty,
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}if (isSelfReferencing || hasMultiplePathsToSamePrincipal)",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{{",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}foreach (var fk in group)",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{{",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}fk.DeleteBehavior = fk.DeleteBehavior == DeleteBehavior.SetNull",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}? DeleteBehavior.ClientSetNull",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}: DeleteBehavior.ClientCascade;",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}}}",
+                $"{CSharpHelper.C_TAB}{CSharpHelper.C_TAB}}}",
+                $"{CSharpHelper.C_TAB}}}",
+                "}"
+            ],
+            [new CSParameter("modelBuilder", new CSharpReferenceTechnicalType(true, "ModelBuilder", false))],
+            true,
+            false
+        );
+        mainClass.AddMethod(methodSanitizeSqlServerCascadePaths);
+
+        var methodConfigureCollectionBackingFields = new CSMethod(
+            mainClass,
+            "ConfigureCollectionBackingFields",
+            null,
+            ElementVisibilityClassic.Private,
+            null,
+            null,
+            [
+                "foreach (var navigation in modelBuilder.Model.GetEntityTypes()",
+                $"{CSharpHelper.C_TAB}.SelectMany(e => e.GetNavigations())",
+                $"{CSharpHelper.C_TAB}.Where(n => n.IsCollection && n.FieldInfo is not null))",
+                "{",
+                $"{CSharpHelper.C_TAB}navigation.SetPropertyAccessMode(PropertyAccessMode.Field);",
+                "}"
+            ],
+            [new CSParameter("modelBuilder", new CSharpReferenceTechnicalType(true, "ModelBuilder", false))],
+            true,
+            false
+        );
+        mainClass.AddMethod(methodConfigureCollectionBackingFields);
 
         var methodConfigureConventions = new CSMethod(
             mainClass,

@@ -93,15 +93,15 @@ public class EntityClass : CSClass
 
         #region Public Entity Properties
         // 4. Normal public properties, together with IReadOnlyCollection<> properties linked to private fields for table-part properties
-        var normapProps = entityDefinition
+        var normalProps = entityDefinition
             .PropertyDefinitions
             .Values
             .Select(x => new NormalPublicProperty(x, tablePropFields, languageForComments))
             .ToList();
 
-        normapProps.ForEach(AddProperty);
+        normalProps.ForEach(AddProperty);
 
-        AddRegionWithClassParts(null, normapProps.Cast<object>().ToList());
+        AddRegionWithClassParts(null, normalProps.Cast<object>().ToList());
         #endregion
 
         #region Create and update

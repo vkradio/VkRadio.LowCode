@@ -77,7 +77,7 @@ public class CSClassField : ClassField, IPropertyOrField
             "{0}{1}{2}{3} {4}{5};",
             TabChars,
             (modernGen
-                ? _visibility.ToString()
+                ? _visibility.ToString() + " "
                 : _visibility.Value != ElementVisibilityEnum.Private ? _visibility.ToString() + " " : string.Empty
             ),
             addKeywords,

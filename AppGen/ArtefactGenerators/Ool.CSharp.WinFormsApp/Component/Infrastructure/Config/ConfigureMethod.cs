@@ -167,9 +167,11 @@ public class ConfigureMethod : CSMethod
             }
             else if (refProp.FunctionalType is IPFTTable refTable)
             {
-                bodyStrings.Add("builder");
-                bodyStrings.Add($"{CSharpHelper.C_TAB}.Navigation(x => x.{refProp.GetPropertyName()})");
-                bodyStrings.Add($"{CSharpHelper.C_TAB}.UsePropertyAccessMode(PropertyAccessMode.Field);");
+                //bodyStrings.Add("builder");
+                //bodyStrings.Add($"{CSharpHelper.C_TAB}.Navigation(x => x.{refProp.GetPropertyName()})");
+                //bodyStrings.Add($"{CSharpHelper.C_TAB}.UsePropertyAccessMode(PropertyAccessMode.Field);");
+                //bodyStrings.Add(string.Empty);
+                // Don't generate navigation settings here - that will be configured globally in OnModelCreating
             }
             else
             {

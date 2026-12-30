@@ -11,9 +11,9 @@ public class EntityRepositoryComponent : CSComponentWMainClass
     {
         AddSystemUsing("Microsoft.EntityFrameworkCore");
         AddSystemUsing($"{package.ParentPackage.ParentPackage.ParentPackage.BaseProject.RootNamespace}.Entities");
-        AddSystemUsing($"{package.ParentPackage.ParentPackage.ParentPackage.BaseProject.RootNamespace}.Interfaces.Repositories");
         AddSystemUsing("System.Linq");
         AddSystemUsing("System.Threading");
+        AddSystemUsing("VkRadio.Patterns.Repository");
         AddSystemUsing("VkRadio.Patterns.Repository.EfCore");
 
         var configClass = new EntityRepositoryClass(this, entityDefinition, package.ParentPackage.ParentPackage.ParentPackage.Generator.PreferNaturalLanguageForComments);

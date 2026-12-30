@@ -106,9 +106,9 @@ public class CSMethod : AbstClassNS.Method
     {
         var text = new List<string>();
 
-        var methodNameStrings = GenerateMethodNameStrings(generationContext);
+        var methodNameStrings = GenerateMethodNameStrings(generationContext).ToList();
         
-        if (!HintSingleLineBody)
+        if (!HintSingleLineBody || methodNameStrings.Count > 1)
         {
             text.AddRange(methodNameStrings);
             text.Add(TabChars + "{");
@@ -117,7 +117,14 @@ public class CSMethod : AbstClassNS.Method
             {
                 if (!string.IsNullOrEmpty(str))
                 {
-                    text.Add(TabChars + TabChars + str);
+                    var bodyString = TabChars + TabChars + str;
+
+                    if (HintSingleLineBody && !str.StartsWith("return"))
+                    {
+                        bodyString = $"{TabChars}{TabChars}return {str}";
+                    }
+
+                    text.Add(bodyString);
                 }
                 else
                 {
@@ -129,7 +136,7 @@ public class CSMethod : AbstClassNS.Method
         }
         else
         {
-            text.Add(methodNameStrings + " => " + string.Join(" ", BodyStrings));
+            text.Add(methodNameStrings.First() + " => " + string.Join(" ", BodyStrings));
         }
 
         return [.. text];

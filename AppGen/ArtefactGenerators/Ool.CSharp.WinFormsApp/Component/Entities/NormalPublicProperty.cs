@@ -12,8 +12,6 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp.Compo
 
 public class NormalPublicProperty : CSProperty
 {
-    private static string PropertyName(IPropertyDefinition propertyDefinition) => NameHelper.NamesToPascalCase(propertyDefinition.Names);
-
     private static ICSPropertyGetterOrSetter PropertyGetter(IPropertyDefinition propertyDefinition, IEnumerable<TablePropertyField> tablePropertyFields) => propertyDefinition.FunctionalType is IPFTTable
         ? new ExpressionBodyGetter(propertyDefinition, tablePropertyFields)
         : new CSPropertyGetterDefault();
@@ -24,9 +22,9 @@ public class NormalPublicProperty : CSProperty
 
     private static CSharpTypeBase GetType(IPropertyDefinition propertyDefinition, IEnumerable<TablePropertyField> tablePropertyFields)
     {
-        if (propertyDefinition is IPFTTable)
+        if (propertyDefinition.FunctionalType is IPFTTable)
         {
-            var field = tablePropertyFields.First(x => x == propertyDefinition);
+            var field = tablePropertyFields.First(x => x.PropertyDefinition.Id == propertyDefinition.Id);
             var type = new CSharpReferenceTechnicalType(true, $"IReadOnlyCollection<{field.PropertyDefinition.GetEntityName()!.ProtectReservedTypes()}>", false);
             return type;
         }
@@ -54,7 +52,7 @@ public class NormalPublicProperty : CSProperty
 
     public NormalPublicProperty(IPropertyDefinition propertyDefinition, IEnumerable<TablePropertyField> tablePropertyFields, NaturalLanguageEnum languageForComment)
         : base(
-            PropertyName(propertyDefinition),
+            propertyDefinition.GetPropertyName(),
             null,
             null,
             ElementVisibilityClassic.Public,

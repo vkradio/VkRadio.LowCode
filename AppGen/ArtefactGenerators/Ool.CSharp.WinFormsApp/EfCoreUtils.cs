@@ -10,11 +10,11 @@ namespace VkRadio.LowCode.AppGen.ArtefactGenerators.Ool.CSharp.WinFormsApp;
 
 public static class EfCoreUtils
 {
-    public static string? GenerateCSharpCodeOfDefaultValue(IPropertyDefinition propertyDefinition)
+    public static (string? ValueString, bool IsClrType) GenerateCSharpCodeOfDefaultValue(IPropertyDefinition propertyDefinition)
     {
         if (propertyDefinition.DefaultValue is null && propertyDefinition.FunctionalType.DefaultValue is null)
         {
-            return null;
+            return (null, true);
         }
 
         switch (propertyDefinition.FunctionalType)
@@ -23,13 +23,13 @@ public static class EfCoreUtils
 
                 string defaultValueString = (propertyDefinition.DefaultValue as string ?? propertyDefinition.FunctionalType.DefaultValue as string)!;
 
-                return $"{defaultValueString.EncodeCSharpText()}";
+                return ($"{defaultValueString.EncodeCSharpText()}", true);
 
             case PFTBoolean:
 
                 bool defaultValueBool = (propertyDefinition.DefaultValue as bool? ?? propertyDefinition.FunctionalType.DefaultValue as bool?)!.Value;
 
-                return defaultValueBool.ToString().ToLower();
+                return (defaultValueBool.ToString().ToLower(), true);
 
             case PFTDateTime:
 
@@ -37,7 +37,7 @@ public static class EfCoreUtils
 
                 if (defaultValueDateTime.UseModelRuntimeValue)
                 {
-                    return "\"GETUTCDATE()\"";
+                    return ("\"GETUTCDATE()\"", false);
                 }
                 else
                 {
@@ -49,14 +49,14 @@ public static class EfCoreUtils
                         minute = defaultValueDateTime.FixedValue.Minute,
                         second = defaultValueDateTime.FixedValue.Second;
 
-                    return $"new DateTime({year}, {month}, {day}, {hour}, {minute}, {second}, DateTimeKind.Utc)";
+                    return ($"new DateTime({year}, {month}, {day}, {hour}, {minute}, {second}, DateTimeKind.Utc)", true);
                 }
 
             case PFTDependentLink:
 
                 SRefObject defaultValueRef = (propertyDefinition.DefaultValue as SRefObject ?? propertyDefinition.FunctionalType.DefaultValue as SRefObject)!;
 
-                return $"new Guid(\"{defaultValueRef.Key}\")";
+                return ($"new Guid(\"{defaultValueRef.Key}\")", true);
 
             case PFTUniqueCode:
 
@@ -64,24 +64,24 @@ public static class EfCoreUtils
 
                 if (defaultValueGuid.GenerateValueAtRunTime)
                 {
-                    return "\"NEWID()\"";
+                    return ("\"NEWID()\"", false);
                 }
                 else
                 {
-                    return $"new Guid(\"{defaultValueGuid.FixedValue}\")";
+                    return ($"new Guid(\"{defaultValueGuid.FixedValue}\")", true);
                 }
 
             case PFTInteger:
 
                 int defaultValueInt = (propertyDefinition.DefaultValue as int? ?? propertyDefinition.FunctionalType.DefaultValue as int?)!.Value;
 
-                return defaultValueInt.ToString(CultureInfo.InvariantCulture);
+                return (defaultValueInt.ToString(CultureInfo.InvariantCulture), true);
 
             case PFTDecimal:
 
                 decimal defaultValueDecimal = (propertyDefinition.DefaultValue as decimal? ?? propertyDefinition.FunctionalType.DefaultValue as decimal?)!.Value;
 
-                return defaultValueDecimal.ToString("0.00m", CultureInfo.InvariantCulture);
+                return (defaultValueDecimal.ToString("0.00m", CultureInfo.InvariantCulture), true);
 
             default:
 
@@ -91,7 +91,7 @@ public static class EfCoreUtils
                 }
                 else
                 {
-                    return null;
+                    return (null, false);
                 }
         }
     }
@@ -131,15 +131,20 @@ public static class EfCoreUtils
 
         if (propertyDefinition.DefaultValue is not null || propertyDefinition.FunctionalType.DefaultValue is not null)
         {
-            var defaultStr = GenerateCSharpCodeOfDefaultValue(propertyDefinition);
+            var (defaultStr, isClrType) = GenerateCSharpCodeOfDefaultValue(propertyDefinition);
+
+            if (defaultStr is null)
+            {
+                throw new GeneratorException($"Unable to get a default value representation for a {nameof(PropertyDefinition)} {propertyDefinition.Id}");
+            }
 
             var defaultName = tableName is not null && fieldName is not null
                 ? $"\"df_{NameHelper.EncodeCSharpText(tableName)}_{NameHelper.EncodeCSharpText(fieldName)}\""
                 : null;
 
             yield return defaultName is not null
-                ? $".HasDefaultValue({defaultStr}, {defaultName})"
-                : $".HasDefaultValue({defaultStr})";
+                ? $".HasDefaultValue{SqlSuffix(isClrType)}({defaultStr}, {defaultName})"
+                : $".HasDefaultValue{SqlSuffix(isClrType)}({defaultStr})";
         }
 
         if (propertyDefinition.FunctionalType is PFTString pftString &&
@@ -147,6 +152,8 @@ public static class EfCoreUtils
         {
             yield return $".HasMaxLength({pftString.MaxLength})";
         }
+
+        static string SqlSuffix(bool isClrType) => isClrType ? string.Empty : "Sql";
     }
 
     public static string GenerateOnDeleteBehavior(this PFTDependentLink propertyFunctionalType) => propertyFunctionalType.OnDeleteAction switch

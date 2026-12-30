@@ -43,6 +43,16 @@ public class ProjectFileBaseSdkStyleFormat : ProjectFile
             _predefinedCode.Add(string.Empty);
         }
 
+        // TODO: Move to NuGet
+        _predefinedCode.AddRange([
+            "  <ItemGroup>",
+            "    <ProjectReference Include=\"..\\..\\..\\..\\..\\..\\..\\_git\\VkRadio.Patterns.Guards\\VkRadio.Patterns.Guards.csproj\" />",
+            "    <ProjectReference Include=\"..\\..\\..\\..\\..\\..\\..\\_git\\VkRadio.Patterns.Repository\\Repository\\VkRadio.Patterns.Repository.csproj\" />",
+            "    <ProjectReference Include=\"..\\..\\..\\..\\..\\..\\..\\_git\\VkRadio.Patterns.Specification\\Specification\\VkRadio.Patterns.Specification.csproj\" />",
+            "  </ItemGroup>",
+            string.Empty,
+        ]);
+
         var classNames = Package
             .GuiPackage
             .ElementsPackage

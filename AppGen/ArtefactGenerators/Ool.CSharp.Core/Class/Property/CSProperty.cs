@@ -150,6 +150,8 @@ public class CSProperty : ICSProperty, IPropertyOrField
     {
         var text = new List<string>();
 
+        var modernGen = generationContext is ModernComponentGenerationContext;
+
         if (DocComment is not null)
         {
             text.AddRange(DocComment.GenerateText(generationContext));
@@ -162,11 +164,19 @@ public class CSProperty : ICSProperty, IPropertyOrField
 
         if (SingleLine)
         {
-            namePart += " {";
+            if (!modernGen || Setter is not null)
+            {
+                namePart += " {";
+            }
 
             if (Getter != null)
             {
-                namePart += " " + getterLines[0];
+                if (!namePart.EndsWith(" "))
+                {
+                    namePart += " ";
+                }
+
+                namePart += getterLines[0];
             }
 
             if (Setter != null)
@@ -174,7 +184,10 @@ public class CSProperty : ICSProperty, IPropertyOrField
                 namePart += " " + setterLines[0];
             }
 
-            namePart += " }";
+            if (!modernGen || Setter is not null)
+            {
+                namePart += " }";
+            }
 
             if (!string.IsNullOrEmpty(DefaultValue))
             {

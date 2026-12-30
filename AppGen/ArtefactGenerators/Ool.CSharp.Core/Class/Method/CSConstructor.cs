@@ -38,7 +38,7 @@ public class CSConstructor : CSMethod
 
         var modernGen = generationContext is ModernComponentGenerationContext;
 
-        if (modernGen || Visibility.Value != ElementVisibilityEnum.Private)
+        if (!IsStatic && (modernGen || Visibility.Value != ElementVisibilityEnum.Private))
         {
             firstWords.Add(Visibility.ToString()!);
         }
@@ -70,7 +70,7 @@ public class CSConstructor : CSMethod
 
         if (methodParams.Count <= 1)
         {
-            methodParams[0] += string.Format("{0}){1}", methodParams.FirstOrDefault(), string.IsNullOrEmpty(BaseText) ? string.Empty : (" " + BaseText));
+            methodNameStrings[0] += string.Format("{0}){1}", methodParams.FirstOrDefault(), string.IsNullOrEmpty(BaseText) ? string.Empty : (" " + BaseText));
         }
         else
         {
